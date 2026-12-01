@@ -52,7 +52,6 @@
     iproute2
 
     ngrep
-    dsniff
     netsniff-ng
 
     wireguard-tools

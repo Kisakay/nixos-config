@@ -1,3 +1,6 @@
+let
+  System = import ../../../hosts/computer/username.nix;
+in
 {
   imports = [
     ./flatpak.nix
@@ -6,5 +9,8 @@
     ./ollama.nix
     ./wireguard.nix
     ./sftp.nix
+    ./sharepoint.nix
   ];
+
+  sharepoint.localUser = System.Username;
 }
