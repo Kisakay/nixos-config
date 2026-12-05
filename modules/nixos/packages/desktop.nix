@@ -35,5 +35,7 @@
     desktop-file-utils
 
     inputs.tidaLuna.packages.${stdenv.hostPlatform.system}.default
+
+    discordchatexporter-desktop
   ];
 }

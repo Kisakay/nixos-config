@@ -27,6 +27,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    easypeasyeffects = {
+      url = "github:Kisakay/EasyPeasyEffects";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     github-redesktop = {
       url = "github:Kisakay/GithubReDesktop";
       inputs.nixpkgs.follows = "nixpkgs";

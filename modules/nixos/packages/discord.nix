@@ -25,6 +25,14 @@ let
   discord-nightcord = discordBase.override {
     unwrappedDiscord = discordBase.unwrappedDiscord.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + ''
+        # Discord 1.0.171 dropped the legacy module updater: without
+        # localModulesRoot it can't find discord_desktop_core and quits.
+        # Same fix as nixpkgs 6199c76 (not yet in nixos-unstable); idempotent.
+        ${pkgs.jq}/bin/jq --arg root "$out/opt/Discord/modules" \
+          '. + { disableUpdater: true, localModulesRoot: $root }' \
+          $out/opt/Discord/resources/build_info.json > build_info.json
+        install -m444 build_info.json $out/opt/Discord/resources/build_info.json
+
         mv $out/opt/Discord/resources/app.asar $out/opt/Discord/resources/_app.asar
         mkdir $out/opt/Discord/resources/app.asar
         echo '{"name":"discord","main":"index.js"}' > $out/opt/Discord/resources/app.asar/package.json
@@ -50,11 +58,4 @@ in
         /home/${System.Username}/.config/discord/settings.json
     fi
   '';
-
-  environment.systemPackages = with pkgs; [
-    (discord-ptb.override {
-      withOpenASAR = true;
-      #withVencord = true; # complementary
-    })
-  ];
 }
