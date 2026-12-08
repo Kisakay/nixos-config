@@ -8,22 +8,22 @@ in
   networking.nat.enable = true;
 
   networking.wireguard = {
-    interfaces.wg0 = {
-        ips = vpn.fbx.ips;
-        listenPort = 14912;
+    interfaces.wg-home = {
+      ips = vpn.home.ips;
+      mtu = 1420;
+      privateKeyFile = vpn.home.privateKeyFile;
 
-        privateKey = vpn.fbx.privateKey;
-
-        peers = [
-          {
-            publicKey = vpn.fbx.publicKey;
-
-            allowedIPs = vpn.fbx.allowedIPs;
-            endpoint = vpn.fbx.endpoint;
-
-            persistentKeepalive = 25;
-          }
-        ];
+      peers = [
+        {
+          inherit (vpn.home)
+            publicKey
+            presharedKeyFile
+            allowedIPs
+            endpoint
+            ;
+          persistentKeepalive = 25;
+        }
+      ];
     };
   };
 }

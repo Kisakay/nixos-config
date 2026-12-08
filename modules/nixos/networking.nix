@@ -5,12 +5,12 @@
     enable = true;
     plugins = [ pkgs.networkmanager-openvpn ];
 
-    # wg0 est géré par systemd-networkd/wireguard-tools (natif NixOS),
+    # wg-home est géré par systemd-networkd/wireguard-tools (natif NixOS),
     # PAS par NetworkManager : sinon NM peut le down au bout d'un moment.
     # enp4s0 + br0 sont gérés en natif NixOS pour le bridge libvirt,
     # PAS par NetworkManager : sinon conflit entre les deux.
     unmanaged = [
-      "interface-name:wg0"
+      "interface-name:wg-home"
       "interface-name:enp4s0"
       "interface-name:br0"
     ];
