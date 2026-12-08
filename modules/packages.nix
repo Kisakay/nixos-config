@@ -50,6 +50,7 @@ in
     # Applications
     vlc
     thunderbird
+    tor-browser
     krita
 
     discordFixed
