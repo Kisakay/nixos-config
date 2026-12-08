@@ -1,6 +1,55 @@
-# SSH : serveur (connexions entrantes) et configuration du client.
-{ config, pkgs, ... }:
+# SSH : serveur (connexions entrantes) et raccourcis du client.
+{ lib, ... }:
 
+let
+  # Le réseau de la maison passe par le VPN wg-home (modules/vpn.nix).
+  hosts = {
+    # Maison
+    "h0" = {
+      HostName = "192.168.10.254"; # routeur
+      User = "anais";
+    };
+    "h1 h" = {
+      HostName = "192.168.10.1";
+      User = "anais";
+    };
+    "h2" = {
+      HostName = "192.168.10.2";
+      User = "kisakay";
+    };
+    "pc" = {
+      HostName = "10.8.0.10";
+      User = "kisakay";
+    };
+
+    # Extérieur
+    "h3" = {
+      HostName = "51.255.166.135"; # VPS
+      User = "debian";
+    };
+    "nc" = {
+      HostName = "nc.ihorizon.org";
+      User = "root";
+    };
+
+    # BTS
+    "btsProd" = {
+      HostName = "lab.sio-brest.fr";
+      User = "root";
+      Port = 12272;
+    };
+    "btsTest" = {
+      HostName = "lab.sio-estran.fr";
+      User = "root";
+      Port = 12272;
+    };
+    "btsTp" = {
+      HostName = "lab.sio-estran.fr";
+      User = "SARAIVA";
+      Port = 12302;
+    };
+  };
+in
 {
   services.openssh = {
     enable = true;
@@ -10,46 +59,18 @@
     };
   };
 
-  programs.ssh.extraConfig = ''
-    Host pc
-      HostName 192.168.27.70
-      User kisakay
-      Port 22
-      IdentityFile ~/.ssh/id_ed25519
-    Host btsProd
-      HostName lab.sio-brest.fr
-      User root
-      Port 12272
-      IdentityFile ~/.ssh/id_ed25519
-    Host btsTest
-      HostName lab.sio-estran.fr
-      User root
-      Port 12272
-      IdentityFile ~/.ssh/id_ed25519
-    Host btsTp
-      HostName lab.sio-estran.fr
-      Port 12302
-      User SARAIVA
-      IdentityFile ~/.ssh/id_ed25519
-    Host h
-      HostName 192.168.1.192
-      User anais
-      Port 22
-      IdentityFile ~/.ssh/id_ed25519
-    Host h2
-      HostName 192.168.1.193
-      User kisakay
-      Port 22
-      IdentityFile ~/.ssh/id_ed25519
-    Host nc
-      HostName nc.ihorizon.org
-      User root
-      Port 22
-      IdentityFile ~/.ssh/id_ed25519
-    Host h3
-      HostName 51.255.166.135
-      User debian
-      Port 22
-      IdentityFile ~/.ssh/id_ed25519
-  '';
+  # `order` est obligatoire et unique. Ces blocs ne se recouvrent pas, donc
+  # l'ordre n'a pas d'importance : numérotation automatique.
+  programs.ssh.hosts = lib.listToAttrs (
+    lib.imap1 (
+      i: name:
+      lib.nameValuePair name (
+        hosts.${name}
+        // {
+          IdentityFile = "~/.ssh/id_ed25519";
+          order = 100 + i;
+        }
+      )
+    ) (lib.attrNames hosts)
+  );
 }
