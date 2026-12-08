@@ -7,6 +7,7 @@
     ./networking.nix
     ./nix.nix
     ./security.nix
+    ./ssh-hosts.nix
     ./shell.nix
     ./users.nix
 
