@@ -13,3 +13,6 @@ result-*
 app.key
 /etc/nixos-local
 secrets.nix
+
+# Dossiers de travail de Claude Code
+.claude/worktrees/
