@@ -19,11 +19,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    veemeeter = {
-      url = "github:Kisakay/VeeMeeter";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     cosmic-advanced-player = {
       url = "github:Kisakay/CosmicAdvancedPlayer";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -44,7 +39,6 @@
           ./hosts/framework-laptop-12
           nix-flatpak.nixosModules.nix-flatpak
           inputs.github-redesktop.nixosModules.default
-          inputs.veemeeter.nixosModules.default
           inputs.cosmic-advanced-player.nixosModules.default
         ];
       };
