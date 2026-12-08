@@ -4,33 +4,28 @@
   ...
 }:
 
-let
-  wg1 = builtins.elemAt secrets.wireguard 0;
-
-in
 {
   networking.wg-quick.interfaces = {
-    wg1 = {
-      address = wg1.address;
-      mtu = wg1.mtu;
-      privateKey = wg1.privateKey;
+    # Réseau de la maison par le VPS : marche aussi quand elle est en 4G.
+    wg-home = {
+      inherit (secrets.wgHome) address privateKeyFile;
+      mtu = 1420;
 
       peers = [
         {
-          publicKey = wg1.publicKey;
-          presharedKey = wg1.presharedKey;
-          endpoint = wg1.endpoint;
-
-          allowedIPs = wg1.allowedIPs;
-
-          persistentKeepalive = wg1.persistentKeepalive;
+          inherit (secrets.wgHome)
+            publicKey
+            presharedKeyFile
+            endpoint
+            allowedIPs
+            ;
+          persistentKeepalive = 25;
         }
       ];
     };
   };
 
   networking.networkmanager.unmanaged = [
-    "interface-name:wg1"
-    "interface-name:wg2"
+    "interface-name:wg-home"
   ];
 }
