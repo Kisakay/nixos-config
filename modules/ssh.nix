@@ -31,7 +31,11 @@ let
       HostName = "nc.ihorizon.org";
       User = "root";
     };
-
+    "pc2" = {
+      HostName = "p.v.bzh";
+      User = "fce40fea-cfb9-4498-91e3-d8ea5cf8e482";
+      Port = 2222;
+    };
     # BTS
     "btsProd" = {
       HostName = "lab.sio-brest.fr";

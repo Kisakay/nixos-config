@@ -3,6 +3,7 @@
   imports = [
     ./boot.nix
     ./desktop.nix
+    ./database.nix
     ./flake-packages.nix
     ./hardware.nix
     ./locale.nix
