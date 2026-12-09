@@ -32,9 +32,9 @@ let
       User = "root";
     };
     "pc2" = {
-      HostName = "p.v.bzh";
-      User = "fce40fea-cfb9-4498-91e3-d8ea5cf8e482";
-      Port = 2222;
+      HostName = "fce40fea-cfb9-4498-91e3-d8ea5cf8e482";
+      User = "anais";
+      ProxyJump = "fce40fea-cfb9-4498-91e3-d8ea5cf8e482@p.v.bzh:2222";
     };
     # BTS
     "btsProd" = {
