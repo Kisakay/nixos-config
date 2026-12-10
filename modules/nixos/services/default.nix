@@ -8,6 +8,7 @@ in
     ./postgresql.nix
     ./ollama.nix
     ./wireguard.nix
+    ./vpn.nix
     ./sftp.nix
     ./sharepoint.nix
   ];

@@ -5,6 +5,9 @@
     enable = true;
     plugins = [ pkgs.networkmanager-openvpn ];
 
+    # DNS comes from networking.nameservers only, never from a DHCP lease.
+    dns = "none";
+
     # wg-home est géré par systemd-networkd/wireguard-tools (natif NixOS),
     # PAS par NetworkManager : sinon NM peut le down au bout d'un moment.
     # enp4s0 + br0 sont gérés en natif NixOS pour le bridge libvirt,
@@ -32,9 +35,13 @@
       ];
     };
     defaultGateway = "192.168.2.1";
+    # Public resolvers, reached through wg-vpn (services/vpn.nix): asking the
+    # box would send every DNS query out with its IP.
     nameservers = [
-      "192.168.2.1"
-      "fd56:ea31:7745:10::1"
+      "8.8.8.8"
+      "8.8.4.4"
+      "2001:4860:4860::8888"
+      "2001:4860:4860::8844"
     ];
     domain = "lan";
   };
