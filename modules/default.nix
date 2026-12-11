@@ -14,6 +14,7 @@
     ./ssh.nix
     ./users.nix
     ./vpn.nix
+    ./killswitch.nix
     ./virtualisation.nix
     ./flatpak.nix
     ./languages.nix
