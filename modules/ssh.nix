@@ -58,8 +58,20 @@ in
   services.openssh = {
     enable = true;
     settings = {
-      PasswordAuthentication = true;
+      # Tous les utilisateurs sauf root, par clé uniquement.
+      PermitRootLogin = "no";
       PubkeyAuthentication = true;
+      AuthenticationMethods = "publickey";
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false; # Sinon PAM redemande un mot de passe.
+
+      # Post-quantique obligatoire (ML-KEM + X25519) : client OpenSSH >= 9.9 requis.
+      KexAlgorithms = [ "mlkem768x25519-sha256" ];
+
+      # Aucun message à la connexion.
+      Banner = null;
+      PrintMotd = false;
+      PrintLastLog = false;
     };
   };
 
