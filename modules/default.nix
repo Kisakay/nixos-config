@@ -30,5 +30,6 @@
     ./tablet-keyboard.nix
     ./wordcraft.nix
     ./sharepoint.nix
+    ./numworks.nix
   ];
 }
