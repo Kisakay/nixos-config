@@ -210,6 +210,11 @@ let
     _cheat_row $'\uf093' "pcsend <f> [dst]"  "send file to pc (dst from host ~)"
     _cheat_row $'\uf019' "pcget <src> [dst]" "fetch from pc (src from host ~)"
 
+    _cheat_section "VPN + killswitch"
+    _cheat_row $'' "vpn pause [time]"  "pause VPN + killswitch (15 min default, 0 = no limit)"
+    _cheat_row $'' "vpn reprise"       "turn killswitch + VPN back on now"
+    _cheat_row $'' "vpn statut"        "show VPN, killswitch & auto-resume state"
+
     _cheat_section "Touchscreen"
     _cheat_row '' "sudo touch-toggle" "toggle finger touch (stylus stays on)"
 
