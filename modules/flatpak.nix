@@ -8,7 +8,11 @@ let
   # d'origine (files/share/applications) vers le .desktop exporté.
   flatpak-cosmic-applet-fix = pkgs.writeShellApplication {
     name = "flatpak-cosmic-applet-fix";
-    runtimeInputs = with pkgs; [ coreutils gawk gnugrep ];
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+      gnugrep
+    ];
     text = ''
       root="''${1:?usage: flatpak-cosmic-applet-fix <flatpak installation dir>}"
       shopt -s nullglob
@@ -49,11 +53,14 @@ in
     }
   ];
 
-  # services.flatpak.packages = [
-  #   "flathub:com.github.flxzt.rnote"
-  # ];
+  services.flatpak.packages = [
+    # "com.github.flxzt.rnote"
+    "io.exodus.Exodus"
+  ];
 
-  environment.systemPackages = [ flatpak-cosmic-applet-fix ];
+  environment.systemPackages = [
+    flatpak-cosmic-applet-fix
+  ];
 
   # Installations système (/var/lib/flatpak).
   systemd.services.flatpak-cosmic-applet-fix = {
