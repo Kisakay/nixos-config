@@ -35,6 +35,17 @@
     memoryPercent = 50;
   };
 
+  # Réglages pour un swap en zram. Avec les valeurs par défaut, kcompactd
+  # saturait un cœur et les allocations bloquaient (allocstall), ce qui fait
+  # des à-coups en jeu.
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180; # zram est bien plus rapide que relire le disque
+    "vm.page-cluster" = 0; # pas de lecture anticipée, inutile en RAM
+    "vm.watermark_boost_factor" = 0;
+    "vm.watermark_scale_factor" = 125; # kswapd libère plus tôt, en arrière-plan
+    "vm.compaction_proactiveness" = 0; # pas de compaction préventive
+  };
+
   environment.systemPackages = with pkgs; [
     nixd
   ];
