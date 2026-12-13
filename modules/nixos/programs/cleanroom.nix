@@ -1,10 +1,10 @@
 { pkgs, lib, ... }:
 
 let
-  # PhotoClair : galerie et tri local de photos (dépôt UserNonFriendly/PhotoClair), en Rust depuis la v3.
+  # Cleanroom (anciennement PhotoClair) : galerie et tri local de photos (dépôt git@192.168.10.1:k/cleanroom.git).
   # Le binaire est compilé hors du système (cargo build --release dans le dépôt, puis copié dans
-  # ~/.local/share/photoclair) : une mise à jour de PhotoClair ne demande pas de reconstruire le système.
-  binary = "/home/kisakay/.local/share/photoclair/photoclair";
+  # ~/.local/share/cleanroom) : une mise à jour de Cleanroom ne demande pas de reconstruire le système.
+  binary = "/home/kisakay/.local/share/cleanroom/cleanroom";
 
   # Bibliothèques chargées à l'exécution par l'interface egui (OpenGL, Wayland, X11, clavier).
   runtimeLibs = with pkgs; [
@@ -17,9 +17,9 @@ let
     libxrandr
   ];
 
-  photoclair = pkgs.writeShellScriptBin "photoclair" ''
+  cleanroom = pkgs.writeShellScriptBin "cleanroom" ''
     if [ ! -x ${binary} ]; then
-      echo "PhotoClair n'est pas installé (${binary} introuvable)." >&2
+      echo "Cleanroom n'est pas installé (${binary} introuvable)." >&2
       exit 0  # pas d'échec : le démarrage de session ne doit pas relancer en boucle
     fi
     export LD_LIBRARY_PATH=${lib.makeLibraryPath runtimeLibs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
@@ -29,10 +29,10 @@ let
   '';
 
   desktopItem = pkgs.makeDesktopItem {
-    name = "photoclair";
-    desktopName = "PhotoClair";
+    name = "cleanroom";
+    desktopName = "Cleanroom";
     comment = "Visionner, dédupliquer et classer les photos";
-    exec = "photoclair";
+    exec = "cleanroom";
     icon = "folder-pictures";
     categories = [
       "Graphics"
@@ -43,7 +43,7 @@ in
 {
   # Démarrage à l'ouverture de session : voir session-autostart.nix.
   environment.systemPackages = [
-    photoclair
+    cleanroom
     desktopItem
   ];
 }

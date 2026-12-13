@@ -16,7 +16,7 @@ let
     signal = "${bin "signal-desktop"} --start-in-tray";
     telegram = "${bin "Telegram"} -startintray";
     # Galerie photo : démarre réduite dans la zone de notification.
-    photoclair = "${bin "photoclair"} --minimized";
+    cleanroom = "${bin "cleanroom"} --minimized";
   };
 
   mkService = name: cmd: {

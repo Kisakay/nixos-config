@@ -6,7 +6,7 @@
     ./easypeasyeffects.nix
     ./github-redesktop.nix
     ./obs.nix
-    ./photoclair.nix
+    ./cleanroom.nix
     ./qxchat.nix
     ./steam.nix
     ./veemeeter.nix
