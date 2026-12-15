@@ -18,8 +18,13 @@
 # Endpoint and keys stay out of this public repo: /etc/wg0.nix (`vpn`) and
 # the key files it points to.
 #
-# Turn it off temporarily (Internet then goes out with the box's IP):
-#   sudo systemctl stop wg-vpn-watchdog.timer wg-quick-wg-vpn vpn-killswitch
+# Turn it off temporarily (Internet then goes out with the box's IP), with the `vpn`
+# command (the same as on fw12):
+#   vpn pause          15 minutes, then everything comes back by itself
+#   vpn pause 1h       any duration (a bare number = minutes; 0 = until `vpn reprise`)
+#   vpn reprise        everything back now
+#   vpn statut         current state
+# A reboot always brings everything back.
 
 let
   vpn = (import /etc/wg0.nix).vpn;
@@ -86,8 +91,120 @@ let
   '';
 
   nft = "${pkgs.nftables}/bin/nft";
+
+  # `vpn`: pause and resume wg-vpn, its kill switch and its watchdog (from fw12's killswitch.nix).
+  vpnCli = pkgs.writeShellApplication {
+    name = "vpn";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+      gnused
+      nftables
+      systemd
+      wireguard-tools
+    ];
+    text = ''
+      usage() {
+        cat <<'EOF'
+      usage : vpn pause [durée]   met le VPN et le killswitch en pause (défaut : 15 min)
+                                  ex. 30, 30min, 1h ; 0 = jusqu'à « vpn reprise »
+              vpn reprise         réactive le killswitch, puis le VPN et sa surveillance
+              vpn statut          affiche l'état
+      EOF
+      }
+
+      cmd="''${1:-statut}"
+      case "$cmd" in
+        -h | --help | help) usage; exit 0 ;;
+      esac
+
+      # Everything below touches the firewall: root only.
+      if [ "$(id -u)" -ne 0 ]; then
+        exec sudo "$(readlink -f "$0")" "$@"
+      fi
+
+      self="$(readlink -f "$0")"
+      timer=vpn-reprise
+
+      killswitch_actif() { nft list table inet vpn_killswitch >/dev/null 2>&1; }
+
+      annuler_minuteur() {
+        systemctl stop "$timer.timer" 2>/dev/null || true
+        systemctl reset-failed "$timer.timer" "$timer.service" 2>/dev/null || true
+      }
+
+      pause() {
+        duree="''${1:-15min}"
+        if [[ "$duree" =~ ^[0-9]+$ ]] && [ "$duree" != 0 ]; then duree="''${duree}min"; fi
+
+        annuler_minuteur
+        # The resume timer is set before anything opens: if it fails, nothing opens.
+        if [ "$duree" != 0 ]; then
+          if ! systemd-analyze timespan "$duree" >/dev/null 2>&1; then
+            echo "durée invalide : $duree" >&2
+            exit 1
+          fi
+          systemd-run --quiet --unit="$timer" --on-active="$duree" \
+            --timer-property=AccuracySec=1s "$self" reprise
+        fi
+
+        # The watchdog first, or it would bring wg-vpn back within 30 seconds.
+        systemctl stop wg-vpn-watchdog.timer
+        systemctl stop wg-quick-wg-vpn
+        systemctl stop vpn-killswitch
+        if killswitch_actif; then nft delete table inet vpn_killswitch; fi
+
+        if [ "$duree" = 0 ]; then
+          echo "VPN + killswitch en pause, sans limite : « vpn reprise » pour réactiver."
+        else
+          echo "VPN + killswitch en pause pour $duree (reprise automatique)."
+        fi
+      }
+
+      reprise() {
+        annuler_minuteur
+        # The kill switch first: no moment where traffic leaves in the clear once wg-vpn is back.
+        systemctl reload-or-restart vpn-killswitch
+        systemctl start wg-quick-wg-vpn
+        systemctl start wg-vpn-watchdog.timer
+        echo "VPN + killswitch réactivés."
+      }
+
+      statut() {
+        if killswitch_actif; then echo "killswitch : actif"; else echo "killswitch : EN PAUSE"; fi
+        if systemctl is-active --quiet wg-quick-wg-vpn; then
+          last=$(wg show wg-vpn latest-handshakes 2>/dev/null | awk '{print $2}')
+          if [ -n "$last" ] && [ "$last" != 0 ]; then
+            echo "VPN wg-vpn : actif (dernier échange il y a $(( $(date +%s) - last )) s)"
+          else
+            echo "VPN wg-vpn : actif (pas encore d'échange)"
+          fi
+        else
+          echo "VPN wg-vpn : ARRÊTÉ"
+        fi
+        if systemctl is-active --quiet wg-vpn-watchdog.timer; then
+          echo "surveillance : active"
+        else
+          echo "surveillance : EN PAUSE"
+        fi
+        if systemctl is-active --quiet "$timer.timer"; then
+          echo "reprise automatique :"
+          systemctl list-timers --no-pager "$timer.timer" | sed -n 2p
+        fi
+      }
+
+      case "$cmd" in
+        pause | off) pause "''${2:-}" ;;
+        reprise | resume | on) reprise ;;
+        statut | status) statut ;;
+        *) usage >&2; exit 1 ;;
+      esac
+    '';
+  };
 in
 {
+  environment.systemPackages = [ vpnCli ];
+
   networking.wg-quick.interfaces.wg-vpn = {
     address = vpn.address;
     privateKeyFile = vpn.privateKeyFile;
