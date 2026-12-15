@@ -11,7 +11,6 @@ in
     extraGroups = [
       "networkmanager"
       "wheel"
-      "libvirtd"
       "video"
       "render"
       "plugdev"
