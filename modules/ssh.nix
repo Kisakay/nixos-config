@@ -25,16 +25,13 @@ let
     # Extérieur
     "h3" = {
       HostName = "51.255.166.135"; # VPS
+      # Le port 22 public mène au SSH de Gitea (ssh.v.bzh).
+      Port = 2200;
       User = "debian";
     };
     "nc" = {
       HostName = "nc.ihorizon.org";
       User = "root";
-    };
-    "pc2" = {
-      HostName = "fce40fea-cfb9-4498-91e3-d8ea5cf8e482";
-      User = "anais";
-      ProxyJump = "fce40fea-cfb9-4498-91e3-d8ea5cf8e482@p.v.bzh:2222";
     };
     # BTS
     "btsProd" = {
