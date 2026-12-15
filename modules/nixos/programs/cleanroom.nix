@@ -28,6 +28,26 @@ let
     exec ${binary} "$@"
   '';
 
+  # Serveur Cleanroom (cleanroomd) : même principe, compilé dans le dépôt puis copié dans
+  # ~/.local/share/cleanroom/server avec le tableau de bord web (dossier web). Il sert la bibliothèque
+  # de l'appli (clé "library" de ~/.cleanroom.json) sur cette machine uniquement.
+  serverDir = "/home/kisakay/.local/share/cleanroom/server";
+
+  cleanroomd = pkgs.writeShellScriptBin "cleanroomd-session" ''
+    if [ ! -x ${serverDir}/cleanroomd ]; then
+      echo "Le serveur Cleanroom n'est pas installé (${serverDir}/cleanroomd introuvable)." >&2
+      exit 0
+    fi
+    library=$(${pkgs.jq}/bin/jq -r '.library // empty' "$HOME/.cleanroom.json" 2>/dev/null)
+    if [ -z "$library" ] || [ ! -d "$library" ]; then
+      echo "Aucune bibliothèque Cleanroom configurée (~/.cleanroom.json)." >&2
+      exit 0
+    fi
+    export PATH="$PATH:${pkgs.ffmpeg}/bin"
+    export MALLOC_ARENA_MAX="''${MALLOC_ARENA_MAX:-2}"
+    exec ${serverDir}/cleanroomd --library "$library" --bind 127.0.0.1:18750 --web ${serverDir}/web
+  '';
+
   desktopItem = pkgs.makeDesktopItem {
     name = "cleanroom";
     desktopName = "Cleanroom";
@@ -44,6 +64,21 @@ in
   # Démarrage à l'ouverture de session : voir session-autostart.nix.
   environment.systemPackages = [
     cleanroom
+    cleanroomd
     desktopItem
   ];
+
+  # Le serveur démarre avec la session utilisateur (tableau de bord sur http://127.0.0.1:18750).
+  systemd.user.services.cleanroom-server = {
+    description = "Cleanroom server (local web dashboard)";
+    wantedBy = [ "default.target" ];
+    after = [ "network.target" ];
+    serviceConfig = {
+      ExecStart = "${cleanroomd}/bin/cleanroomd-session";
+      Restart = "on-failure";
+      RestartSec = 5;
+      # Les tâches (indexation, visages) tournent en arrière-plan sans gêner l'usage du PC.
+      Nice = 10;
+    };
+  };
 }
