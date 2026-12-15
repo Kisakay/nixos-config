@@ -25,6 +25,8 @@ let
     # Outside
     "h3" = {
       HostName = "51.255.166.135"; # VPS
+      # Le port 22 public mène au SSH de Gitea (ssh.v.bzh).
+      Port = 2200;
       User = "debian";
     };
     "nc" = {
