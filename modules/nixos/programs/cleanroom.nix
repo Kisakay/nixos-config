@@ -23,7 +23,9 @@ let
       exit 0  # pas d'échec : le démarrage de session ne doit pas relancer en boucle
     fi
     export LD_LIBRARY_PATH=${lib.makeLibraryPath runtimeLibs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-    export PATH="$PATH:${pkgs.ffmpeg}/bin"
+    # Lancé par systemd au démarrage de session, avec un PATH minimal : on y remet celui de la session
+    # (xdg-open pour ouvrir photos et vidéos dans leur appli, fusermount3 pour les coffres chiffrés).
+    export PATH="$PATH:/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:${pkgs.xdg-utils}/bin:${pkgs.ffmpeg}/bin"
     export MALLOC_ARENA_MAX="''${MALLOC_ARENA_MAX:-2}"
     exec ${binary} "$@"
   '';
@@ -43,7 +45,9 @@ let
       echo "Aucune bibliothèque Cleanroom configurée (~/.cleanroom.json)." >&2
       exit 0
     fi
-    export PATH="$PATH:${pkgs.ffmpeg}/bin"
+    # Lancé par systemd au démarrage de session, avec un PATH minimal : on y remet celui de la session
+    # (xdg-open pour ouvrir photos et vidéos dans leur appli, fusermount3 pour les coffres chiffrés).
+    export PATH="$PATH:/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:${pkgs.xdg-utils}/bin:${pkgs.ffmpeg}/bin"
     export MALLOC_ARENA_MAX="''${MALLOC_ARENA_MAX:-2}"
     # Tableau de bord local en HTTP sur 127.0.0.1:18750 ; HTTPS (certificat auto-signé, épinglé par l'appli
     # Android) sur l'adresse wg-home 10.8.0.10:18751, pour le téléphone et les appareils du VPN. Si wg-home
