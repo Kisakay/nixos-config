@@ -30,7 +30,7 @@ let
 
   # Serveur Cleanroom (cleanroomd) : même principe, compilé dans le dépôt puis copié dans
   # ~/.local/share/cleanroom/server avec le tableau de bord web (dossier web). Il sert la bibliothèque
-  # de l'appli (clé "library" de ~/.cleanroom.json) sur cette machine uniquement.
+  # de l'appli (clé "library" de ~/.cleanroom.json) sur cette machine et sur le VPN wg-home.
   serverDir = "/home/kisakay/.local/share/cleanroom/server";
 
   cleanroomd = pkgs.writeShellScriptBin "cleanroomd-session" ''
@@ -45,7 +45,11 @@ let
     fi
     export PATH="$PATH:${pkgs.ffmpeg}/bin"
     export MALLOC_ARENA_MAX="''${MALLOC_ARENA_MAX:-2}"
-    exec ${serverDir}/cleanroomd --library "$library" --bind 127.0.0.1:18750 --web ${serverDir}/web
+    # Tableau de bord local en HTTP sur 127.0.0.1:18750 ; HTTPS (certificat auto-signé, épinglé par l'appli
+    # Android) sur l'adresse wg-home 10.8.0.10:18751, pour le téléphone et les appareils du VPN. Si wg-home
+    # n'est pas encore monté au démarrage, le serveur réessaie cette adresse tout seul.
+    exec ${serverDir}/cleanroomd --library "$library" --bind 127.0.0.1:18750 --web ${serverDir}/web \
+      --tls-self-signed --tls-name 10.8.0.10 --tls-bind 10.8.0.10:18751
   '';
 
   desktopItem = pkgs.makeDesktopItem {
