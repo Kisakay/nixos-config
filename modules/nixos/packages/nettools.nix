@@ -46,7 +46,6 @@
     exabgp
     nftables
     conntrack-tools
-    bridge-utils
 
     ethtool
     iproute2
