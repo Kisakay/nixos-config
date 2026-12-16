@@ -27,6 +27,8 @@
 
     prismlauncher
     lunar-client
+    # Natif plutôt que Flatpak : Rich Presence Discord sans relais IPC.
+    dolphin-emu
 
     networkmanagerapplet
     kdePackages.kolourpaint
