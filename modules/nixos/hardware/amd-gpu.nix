@@ -25,6 +25,16 @@ in
   # llama-cpp tournent déjà en Vulkan (RADV), le bon backend pour RDNA3.
   services.lact.enable = true;
 
+  # LACT ne sait pas activer l'overdrive sur NixOS (il écrit un fichier
+  # modprobe et régénère l'initramfs à la main). Ce module ajoute
+  # amdgpu.ppfeaturemask aux paramètres du noyau, ce qui débloque
+  # l'overclock, l'undervolt et la limite de puissance dans LACT.
+  hardware.amdgpu.overdrive.enable = true;
+
+  # Console (TTY) de l'AORUS FI32Q en DP à 170 Hz : son EDID annonce ce mode
+  # (169.998 Hz), mais le noyau prend le premier, à 60 Hz.
+  boot.kernelParams = [ "video=DP-2:2560x1440@170" ];
+
   environment.sessionVariables = {
     LIBVA_DRIVER_NAME = "radeonsi";
     VDPAU_DRIVER = "radeonsi";
