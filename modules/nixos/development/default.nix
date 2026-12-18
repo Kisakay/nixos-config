@@ -53,6 +53,13 @@
   };
 
   environment.sessionVariables = {
+    # Compilation limitée à 4 cœurs (sur 16), hors Nix aussi : cargo, make,
+    # cmake et Gradle (builds Android).
+    CARGO_BUILD_JOBS = "4";
+    MAKEFLAGS = "-j4";
+    CMAKE_BUILD_PARALLEL_LEVEL = "4";
+    GRADLE_OPTS = "-Dorg.gradle.workers.max=4";
+
     GIT_EXEC_PATH = "${pkgs.gitFull}/libexec/git-core";
     GIT_SSH_COMMAND = "ssh";
 

@@ -10,9 +10,10 @@
 
       # Les gros builds Rust (LTO fat) prennent ~9 Go par rustc : sur 16 cœurs
       # sans limite, un build de cosmic-comp a saturé les 31 Go et l'OOM killer
-      # a tué Discord. 2 jobs × 6 cœurs laisse de la marge à la session.
-      max-jobs = 2;
-      cores = 6;
+      # a tué Discord. Compilation limitée à 4 cœurs en tout : 1 build à la fois,
+      # 4 cœurs chacun, le reste pour la session.
+      max-jobs = 1;
+      cores = 4;
     };
 
     gc = {
