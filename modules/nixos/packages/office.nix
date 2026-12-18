@@ -3,7 +3,7 @@
 {
   environment.systemPackages = with pkgs; [
     libreoffice-stable
-    geogebra
+    # geogebra
 
     hunspell
     hunspellDicts.fr-moderne
