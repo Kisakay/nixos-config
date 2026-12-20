@@ -11,6 +11,7 @@ in
     ./vpn.nix
     ./sftp.nix
     ./sharepoint.nix
+    ./sunshine.nix
   ];
 
   sharepoint.localUser = System.Username;
