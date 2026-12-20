@@ -50,22 +50,74 @@ let
     }
   '';
 
-  # While a stream runs: the LG (HDMI-A-1) is off and the AORUS (DP-2) is
-  # scaled up so text stays readable on a laptop or phone. When it ends both
+  # While a stream runs: the LG (HDMI-A-1) is off and the AORUS (DP-2) takes
+  # the mode closest to the client's screen, so the picture fills it without
+  # black bars, and is scaled up so text stays readable. When it ends both
   # go back to the desk layout below. Sunshine's environment carries
-  # WAYLAND_DISPLAY, which cosmic-randr needs.
+  # WAYLAND_DISPLAY (for cosmic-randr) and SUNSHINE_CLIENT_WIDTH/HEIGHT.
   # If Sunshine dies mid-stream the undo never runs: `screens-restore`, or
   # COSMIC's display settings, bring the desk layout back.
+
+  # Scale for the AORUS at 2560 px wide; smaller modes get a smaller scale so
+  # the desktop keeps the same apparent size (1680x1050 -> 1.15).
   streamScale = "1.75";
 
   randr = "${pkgs.cosmic-randr}/bin/cosmic-randr";
   aorus = "DP-2 2560 1440 --refresh 169.998 --pos-x 0 --pos-y 0";
   lg = "HDMI-A-1 2560 1440 --refresh 59.951 --pos-x 2560 --pos-y 0 --transform rotate90";
 
-  streamScreens = pkgs.writeShellScript "sunshine-stream-screens" ''
-    ${randr} disable HDMI-A-1
-    ${randr} mode ${aorus} --scale ${streamScale}
-  '';
+  # Mode for the client (fw12 asks 1920x1200, the AORUS has no such mode):
+  #   1. the client's exact resolution, if the AORUS has it;
+  #   2. else the largest mode with the client's aspect ratio that is no
+  #      bigger than the client (fw12 -> 1680x1050, Sunshine scales it up);
+  #   3. else the smallest mode with that aspect ratio (1280x800 -> 1440x900);
+  #   4. else the desk mode, 2560x1440 (black bars on the client).
+  # The highest refresh rate wins among equal resolutions.
+  streamScreens = pkgs.writeShellApplication {
+    name = "sunshine-stream-screens";
+    runtimeInputs = with pkgs; [
+      cosmic-randr
+      gawk
+      gnused
+    ];
+    text = ''
+      cw="''${SUNSHINE_CLIENT_WIDTH:-2560}"
+      ch="''${SUNSHINE_CLIENT_HEIGHT:-1440}"
+
+      # "width height refresh" for each DP-2 mode.
+      modes="$(cosmic-randr list | sed 's/\x1b\[[0-9;]*m//g' | awk '
+        /^[A-Za-z]/ { inside = ($1 == "DP-2") }
+        inside && $1 ~ /^[0-9]+x[0-9]+$/ && $2 == "@" {
+          split($1, r, "x"); print r[1], r[2], $3
+        }')"
+
+      pick="$(echo "$modes" | awk -v cw="$cw" -v ch="$ch" '
+        function better(w, h, f) {
+          return w * h > bw * bh || (w * h == bw * bh && f > bf)
+        }
+        $1 == cw && $2 == ch && $3 > ef { ew = $1; eh = $2; ef = $3 }
+        {
+          d = $1 * ch - $2 * cw; if (d < 0) d = -d
+          same = d <= 0.01 * $1 * ch
+        }
+        same && $1 <= cw && $2 <= ch && better($1, $2, $3) { bw = $1; bh = $2; bf = $3 }
+        same && $1 > cw && (!uw || $1 * $2 < uw * uh || ($1 * $2 == uw * uh && $3 > uf)) {
+          uw = $1; uh = $2; uf = $3
+        }
+        END {
+          if (ew) print ew, eh, ef
+          else if (bw) print bw, bh, bf
+          else if (uw) print uw, uh, uf
+          else print 2560, 1440, 169.998
+        }')"
+
+      read -r w h hz <<<"$pick"
+      scale="$(awk -v s=${streamScale} -v w="$w" 'BEGIN { printf "%.2f", int(s * w / 2560 * 20 + 0.5) / 20 }')"
+
+      cosmic-randr disable HDMI-A-1
+      cosmic-randr mode DP-2 "$w" "$h" --refresh "$hz" --pos-x 0 --pos-y 0 --scale "$scale"
+    '';
+  };
   screensRestore = pkgs.writeShellScriptBin "screens-restore" ''
     ${randr} mode ${aorus} --scale 1
     ${randr} enable HDMI-A-1
@@ -97,7 +149,7 @@ in
       output_name = "DP-2";
       global_prep_cmd = builtins.toJSON [
         {
-          do = "${streamScreens}";
+          do = "${streamScreens}/bin/sunshine-stream-screens";
           undo = "${screensRestore}/bin/screens-restore";
         }
       ];
