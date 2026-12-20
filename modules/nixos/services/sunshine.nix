@@ -66,6 +66,9 @@ in
       port = basePort;
       sunshine_name = config.networking.hostName;
       capture = "kms";
+      # Index from the "KMS monitor list" in `journalctl --user -u sunshine`:
+      # 0 = HDMI-A-1 (LG UltraFine), 1 = DP-2 (AORUS FI32Q, the main screen).
+      output_name = 1;
       encoder = "vaapi"; # RX 7600 XT, radeonsi (hardware/amd-gpu.nix)
       # Web UI only from private addresses (LAN, 10.8.0.x).
       origin_web_ui_allowed = "lan";
