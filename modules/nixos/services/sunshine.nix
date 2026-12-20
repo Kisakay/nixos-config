@@ -50,11 +50,35 @@ let
     }
   '';
 
+  # While a stream runs: the LG (HDMI-A-1) is off and the AORUS (DP-2) is
+  # scaled up so text stays readable on a laptop or phone. When it ends both
+  # go back to the desk layout below. Sunshine's environment carries
+  # WAYLAND_DISPLAY, which cosmic-randr needs.
+  # If Sunshine dies mid-stream the undo never runs: `screens-restore`, or
+  # COSMIC's display settings, bring the desk layout back.
+  streamScale = "1.25";
+
+  randr = "${pkgs.cosmic-randr}/bin/cosmic-randr";
+  aorus = "DP-2 2560 1440 --refresh 169.998 --pos-x 0 --pos-y 0";
+  lg = "HDMI-A-1 2560 1440 --refresh 59.951 --pos-x 2560 --pos-y 0 --transform rotate90";
+
+  streamScreens = pkgs.writeShellScript "sunshine-stream-screens" ''
+    ${randr} disable HDMI-A-1
+    ${randr} mode ${aorus} --scale ${streamScale}
+  '';
+  screensRestore = pkgs.writeShellScriptBin "screens-restore" ''
+    ${randr} mode ${aorus} --scale 1
+    ${randr} enable HDMI-A-1
+    ${randr} mode ${lg}
+  '';
+
   nft = "${pkgs.nftables}/bin/nft";
   steam = "${config.programs.steam.package}/bin/steam";
   setsid = "${pkgs.util-linux}/bin/setsid";
 in
 {
+  environment.systemPackages = [ screensRestore ];
+
   services.sunshine = {
     enable = true;
     autoStart = true;
@@ -71,6 +95,12 @@ in
       # looks output_name up among connector names and falls back to the
       # first screen (the LG) when given a bare number.
       output_name = "DP-2";
+      global_prep_cmd = builtins.toJSON [
+        {
+          do = "${streamScreens}";
+          undo = "${screensRestore}/bin/screens-restore";
+        }
+      ];
       encoder = "vaapi"; # RX 7600 XT, radeonsi (hardware/amd-gpu.nix)
       # Web UI only from private addresses (LAN, 10.8.0.x).
       origin_web_ui_allowed = "lan";
