@@ -56,7 +56,7 @@ let
   # WAYLAND_DISPLAY, which cosmic-randr needs.
   # If Sunshine dies mid-stream the undo never runs: `screens-restore`, or
   # COSMIC's display settings, bring the desk layout back.
-  streamScale = "1.25";
+  streamScale = "1.75";
 
   randr = "${pkgs.cosmic-randr}/bin/cosmic-randr";
   aorus = "DP-2 2560 1440 --refresh 169.998 --pos-x 0 --pos-y 0";
