@@ -32,5 +32,6 @@
     ./wordcraft.nix
     ./sharepoint.nix
     ./numworks.nix
+    ./moonlight.nix
   ];
 }
