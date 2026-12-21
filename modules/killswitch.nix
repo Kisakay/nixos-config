@@ -1,4 +1,5 @@
-# Killswitch : rien ne part vers Internet hors du tunnel wg-vps2.
+# Killswitch : rien ne part vers Internet hors du tunnel wg-vps2, sauf le
+# transport chiffré de wg-home vers le VPS de la maison (voir vpn.nix).
 # Le réseau local (imprimante, NAS, SSH...) reste joignable en direct.
 #
 # Liste blanche d'interfaces : toute carte inconnue (Wi-Fi, Ethernet, partage USB...)
@@ -23,6 +24,10 @@ let
   endpointIp = lib.elemAt endpoint 0;
   endpointPort = lib.elemAt endpoint 1;
 
+  homeEndpoint = lib.splitString ":" secrets.wgHome.endpoint;
+  homeIp = lib.elemAt homeEndpoint 0;
+  homePort = lib.elemAt homeEndpoint 1;
+
   # Un seul fichier = une seule transaction : aucun instant sans protection au rechargement.
   rules = pkgs.writeText "killswitch.nft" ''
     table inet killswitch
@@ -35,7 +40,7 @@ let
         oifname "lo" accept
         oifname "wg-vps2" accept
 
-        # Réseaux internes à la machine ; wg-home ressort lui-même par wg-vps2.
+        # Réseaux internes à la machine ; le transport de wg-home est autorisé plus bas.
         oifname "wg-home" accept
         oifname "virbr*" accept
         oifname "docker0" accept
@@ -44,6 +49,9 @@ let
         # Le strict nécessaire pour monter le tunnel : le tunnel lui-même et le DHCP.
         ip daddr ${endpointIp} udp dport ${endpointPort} accept
         meta nfproto ipv4 udp sport 68 udp dport 67 accept
+
+        # Transport de wg-home : direct vers le VPS de la maison, paquets marqués seulement.
+        meta mark 0xca6c ip daddr ${homeIp} udp dport ${homePort} accept
 
         # Réseau local. Le DNS y est bloqué : la box relaierait les requêtes hors du VPN.
         # Plages privées seulement, pour qu'un Wi-Fi hostile ne puisse pas faire passer

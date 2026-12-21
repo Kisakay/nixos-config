@@ -25,10 +25,13 @@
     };
 
     # Réseau de la maison par le VPS : marche aussi quand elle est en 4G.
+    # Sort en direct, sans passer par wg-vps2 (latence de Moonlight) : même
+    # fwmark que lui (51820, choisi par wg-quick) pour éviter sa route par
+    # défaut. killswitch.nix autorise ce seul flux.
     wg-home = {
       inherit (secrets.wgHome) address privateKeyFile;
-      # Encapsulé dans wg-vps2 (1420) : il faut retirer les 80 octets d'en-tête.
-      mtu = 1340;
+      mtu = 1420;
+      extraOptions.FwMark = "0xca6c";
 
       peers = [
         {
