@@ -43,7 +43,10 @@ let
     table inet sunshine_guard {
       chain input {
         type filter hook input priority filter; policy accept;
-        iifname { "lo", "wg-home", "br0" } accept
+        iifname { "lo", "wg-home" } accept
+        # br0 also carries public IPv6 from the Internet: local sources only.
+        iifname "br0" ip saddr 192.168.2.0/24 accept
+        iifname "br0" ip6 saddr { fe80::/10, fc00::/7 } accept
         tcp dport { ${set tcpPorts} } drop
         udp dport { ${set udpPorts} } drop
       }
