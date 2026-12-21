@@ -1,6 +1,49 @@
 { pkgs, ... }:
 
+let
+  # The firewall below is off and br0 has public IPv6 addresses (no NAT): refuse
+  # new IPv6 connections coming from the Internet, whatever the router does.
+  # IPv4, local IPv6 (fe80, fc00::/7), the VPNs and replies are not affected.
+  # A LAN device using its own public IPv6 is refused too: it must use IPv4.
+  ipv6Guard = pkgs.writeText "ipv6-guard.nft" ''
+    table inet ipv6_guard
+    delete table inet ipv6_guard
+
+    table inet ipv6_guard {
+      chain input {
+        type filter hook input priority filter; policy accept;
+        iifname != "br0" accept
+        meta nfproto != ipv6 accept
+        ct state established,related accept
+        # Neighbour discovery, router adverts, path MTU.
+        meta l4proto ipv6-icmp accept
+        ip6 saddr { fe80::/10, fc00::/7 } accept
+        counter drop
+      }
+    }
+  '';
+
+  nft = "${pkgs.nftables}/bin/nft";
+in
 {
+  systemd.services.ipv6-guard = {
+    description = "Refuse IPv6 connections coming from the Internet";
+    wantedBy = [ "sysinit.target" ];
+    wants = [ "network-pre.target" ];
+    before = [ "network-pre.target" ];
+    after = [ "systemd-modules-load.service" ];
+    unitConfig.DefaultDependencies = false;
+    reloadIfChanged = true;
+
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${nft} -f ${ipv6Guard}";
+      ExecReload = "${nft} -f ${ipv6Guard}";
+      ExecStop = "${nft} delete table inet ipv6_guard";
+    };
+  };
+
   networking.networkmanager = {
     enable = true;
     plugins = [ pkgs.networkmanager-openvpn ];
