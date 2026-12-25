@@ -28,6 +28,8 @@ let
 
     c = "oco .";
     ncc = "ssh -L 3000:127.0.0.1:3000 nc";
+    # Claude Code with its own Discord channel (~/.claude/local-plugins/discord-session).
+    cdc = "claude --mcp-config ~/.claude/local-plugins/discord-session/mcp.json --dangerously-load-development-channels server:discord-session";
   };
 
   interactiveShellInit = ''
