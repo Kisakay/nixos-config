@@ -50,6 +50,9 @@
   documentation = {
     dev.enable = true;
     man.enable = true;
+    # HTML docs (/share/doc): python3 now builds its own with Sphinx
+    # instead of coming from the cache, and the build is broken.
+    doc.enable = false;
   };
 
   environment.sessionVariables = {
