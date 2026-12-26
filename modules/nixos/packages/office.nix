@@ -7,7 +7,6 @@
 
     hunspell
     hunspellDicts.fr-moderne
-    python313Packages.grammalecte
 
     xlsx2csv
   ];
