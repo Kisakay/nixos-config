@@ -28,6 +28,12 @@
       url = "github:efetutorial/discord-phoenix-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Launcher SurviePote (flake du dossier launcher/ du dépôt mc), clone superficiel.
+    surviepote = {
+      url = "git+https://git.v.bzh/k/mc?dir=launcher&shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -45,6 +51,7 @@
           nix-flatpak.nixosModules.nix-flatpak
           inputs.github-redesktop.nixosModules.default
           inputs.cosmic-advanced-player.nixosModules.default
+          inputs.surviepote.nixosModules.default
         ];
       };
     };

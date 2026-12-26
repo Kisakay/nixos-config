@@ -18,4 +18,8 @@
 
   # GitHub ReDesktop (https://regit.v.bzh), remplace github-desktop.
   programs.github-redesktop.enable = true;
+
+  # Launcher SurviePote (input « surviepote ») : JDK 25 et bibliothèques fournis par la flake.
+  # Mise à jour : nix flake update surviepote, puis nixos-rebuild switch.
+  programs.surviepote.enable = true;
 }
