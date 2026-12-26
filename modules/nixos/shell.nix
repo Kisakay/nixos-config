@@ -28,11 +28,46 @@ let
 
     c = "oco .";
     ncc = "ssh -L 3000:127.0.0.1:3000 nc";
-    # Claude Code with its own Discord channel (~/.claude/local-plugins/discord-session).
-    cdc = "claude --mcp-config ~/.claude/local-plugins/discord-session/mcp.json --dangerously-load-development-channels server:discord-session";
+    # `claude` itself opens the Discord channel, see claudeWrapper.
+    cdc = "claude";
   };
 
-  interactiveShellInit = ''
+  # `claude` always starts with its own Discord channel
+  # (~/.claude/local-plugins/discord-session). Subcommands, one-shot modes and
+  # non-terminal use go straight to the real binary: `command claude` does too.
+  claudeWrapper = ''
+      claude() {
+        local arg
+        local mcp="$HOME/.claude/local-plugins/discord-session/mcp.json"
+
+        if [ ! -t 0 ] || [ ! -t 1 ] || [ ! -f "$mcp" ]; then
+          command claude "$@"
+          return
+        fi
+
+        case "$1" in
+          accept-program|agents|attach|auth|auto-mode|daemon|doctor|gateway|import|install|kill|logs|mcp|plugin|plugins|purge|respawn|rm|setup-token|stop|ultrareview|update|upgrade)
+            command claude "$@"
+            return
+            ;;
+        esac
+
+        for arg in "$@"; do
+          case "$arg" in
+            -p|--print|-h|--help|-v|--version|--bg|--background|--bare|--cloud|--cloud=*|--desktop|--mcp-config|--mcp-config=*|--)
+              command claude "$@"
+              return
+              ;;
+          esac
+        done
+
+        # Flags go last: --mcp-config takes several values and would swallow a prompt.
+        command claude "$@" --mcp-config "$mcp" \
+          --dangerously-load-development-channels server:discord-session
+      }
+  '';
+
+  interactiveShellInit = claudeWrapper + ''
       export BUN_INSTALL="$HOME/.bun"
       export PATH="$BUN_INSTALL/bin:$PATH"
       export PATH="$PATH:/home/${System.Username}/.spicetify"
