@@ -13,8 +13,4 @@
 
   systemd.services.ollama.environment.OLLAMA_HOST =
     lib.mkForce "0.0.0.0:11434";
-
-  environment.systemPackages = with pkgs; [
-    llama-cpp-vulkan
-  ];
 }
