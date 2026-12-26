@@ -58,7 +58,7 @@
 
     # Bibliothèques et outils
     sqlite
-    python313Packages.grammalecte
+    # python313Packages.grammalecte # désactivé : metadata check KO
     nss
     ntfs3g
     unrar
@@ -68,7 +68,6 @@
     # Utils
     acpi
     windterm
-    cisco-packet-tracer_9 # désactivé : requiert un .deb manuel (nix-store --add-fixed) et casse le build après flake update
     tree
     # Logiciel d'édition de texte
     # onlyoffice-desktopeditors
