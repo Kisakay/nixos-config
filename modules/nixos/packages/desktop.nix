@@ -22,7 +22,6 @@
     freerdp
 
     filezilla
-    deluge-gtk
     wine
 
     prismlauncher
