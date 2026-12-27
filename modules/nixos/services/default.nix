@@ -3,6 +3,7 @@ let
 in
 {
   imports = [
+    ./claude-panel.nix
     ./flatpak.nix
     ./pm2.nix
     ./postgresql.nix
