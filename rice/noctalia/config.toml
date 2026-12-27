@@ -23,7 +23,7 @@ open_near_click_control_center = true
 
 [shell.launcher]
 app_grid = false
-pinned = ["zen-beta", "com.system76.CosmicFiles", "com.system76.CosmicTerm", "dev.zed.Zed", "discord", "org.telegram.desktop", "steam"]
+pinned = ["zen-beta", "com.system76.CosmicFiles", "com.system76.CosmicTerm", "dev.zed.Zed", "discord-phoenix", "org.telegram.desktop", "steam"]
 
 [shell.launcher.providers.session]
 global = true
@@ -265,8 +265,8 @@ tooltip = "Discord"
 font_family = "JetBrainsMono Nerd Font"
 font_scale = 1.8
 [widget.dock_discord.actions]
-left = "exec focus-or-launch '^discord' discord"
-middle = "exec discord"
+left = "exec focus-or-launch '^com.discord' discord-phoenix"
+middle = "exec discord-phoenix"
 
 [widget.dock_telegram]
 type = "custom_button"

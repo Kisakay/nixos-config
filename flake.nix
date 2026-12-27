@@ -16,8 +16,8 @@
 
     tidaLuna.url = "github:Inrixia/TidaLuna";
 
-    nightcord = {
-      url = "git+https://source.nightcord.st/nightcord/nightcord.git";
+    discord-phoenix = {
+      url = "github:efetutorial/discord-phoenix-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -20,21 +20,24 @@
         "type": "github"
       }
     },
-    "flake-utils": {
+    "discord-phoenix": {
       "inputs": {
-        "systems": "systems"
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "lastModified": 1798363032,
+        "narHash": "sha256-A9Lsl66MRz5EK0zJ3fajI5OXZmlcVlRhKGw5TEnyDdc=",
+        "owner": "efetutorial",
+        "repo": "discord-phoenix-nix",
+        "rev": "9a690ca4564cba88168d18a248426e6172e56c8b",
         "type": "github"
       },
       "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
+        "owner": "efetutorial",
+        "repo": "discord-phoenix-nix",
         "type": "github"
       }
     },
@@ -79,27 +82,6 @@
         "type": "github"
       }
     },
-    "nightcord": {
-      "inputs": {
-        "flake-utils": "flake-utils",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797944094,
-        "narHash": "sha256-lmNrhcmHZODmuTqgSMj2IrAncyVwpNsnBev8K1Xzj6o=",
-        "ref": "refs/heads/master",
-        "rev": "a1e62580a6ea99890ae7ed9ea0cad18d18ca1a86",
-        "revCount": 940,
-        "type": "git",
-        "url": "https://source.nightcord.st/nightcord/nightcord.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://source.nightcord.st/nightcord/nightcord.git"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798271609,
@@ -112,6 +94,22 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-x86_64-darwin": {
+      "locked": {
+        "lastModified": 1798266453,
+        "narHash": "sha256-7VdDmKN6wR8Xd7/VghC47Ceuczn1E/uVYslNykFlxow=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "bc8e93ee44b5b60c79ab936eb143c674f9dd7b86",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -154,28 +152,13 @@
     "root": {
       "inputs": {
         "cosmic-advanced-player": "cosmic-advanced-player",
+        "discord-phoenix": "discord-phoenix",
         "github-redesktop": "github-redesktop",
-        "nightcord": "nightcord",
         "nixpkgs": "nixpkgs",
         "qxchat-src": "qxchat-src",
         "tidaLuna": "tidaLuna",
         "veemeeter": "veemeeter",
         "zen-browser": "zen-browser"
-      }
-    },
-    "systems": {
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
       }
     },
     "tidaLuna": {
