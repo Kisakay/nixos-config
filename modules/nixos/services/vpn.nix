@@ -106,14 +106,14 @@ let
     text = ''
       usage() {
         cat <<'EOF'
-      usage : vpn pause [durée]   met le VPN et le killswitch en pause (défaut : 15 min)
-                                  ex. 30, 30min, 1h ; 0 = jusqu'à « vpn reprise »
-              vpn reprise         réactive le killswitch, puis le VPN et sa surveillance
-              vpn statut          affiche l'état
+      usage: vpn pause [time]   pause the VPN and the kill switch (default: 15 min)
+                                e.g. 30, 30min, 1h; 0 = until "vpn resume"
+             vpn resume         turn the kill switch, then the VPN and its watchdog, back on
+             vpn status         show the state
       EOF
       }
 
-      cmd="''${1:-statut}"
+      cmd="''${1:-status}"
       case "$cmd" in
         -h | --help | help) usage; exit 0 ;;
       esac
@@ -141,11 +141,11 @@ let
         # The resume timer is set before anything opens: if it fails, nothing opens.
         if [ "$duree" != 0 ]; then
           if ! systemd-analyze timespan "$duree" >/dev/null 2>&1; then
-            echo "durée invalide : $duree" >&2
+            echo "invalid duration: $duree" >&2
             exit 1
           fi
           systemd-run --quiet --unit="$timer" --on-active="$duree" \
-            --timer-property=AccuracySec=1s "$self" reprise
+            --timer-property=AccuracySec=1s "$self" resume
         fi
 
         # The watchdog first, or it would bring wg-vpn back within 30 seconds.
@@ -155,9 +155,9 @@ let
         if killswitch_actif; then nft delete table inet vpn_killswitch; fi
 
         if [ "$duree" = 0 ]; then
-          echo "VPN + killswitch en pause, sans limite : « vpn reprise » pour réactiver."
+          echo "VPN + killswitch paused with no limit: 'vpn resume' turns them back on."
         else
-          echo "VPN + killswitch en pause pour $duree (reprise automatique)."
+          echo "VPN + killswitch paused for $duree (resumes automatically)."
         fi
       }
 
@@ -167,28 +167,28 @@ let
         systemctl reload-or-restart vpn-killswitch
         systemctl start wg-quick-wg-vpn
         systemctl start wg-vpn-watchdog.timer
-        echo "VPN + killswitch réactivés."
+        echo "VPN + killswitch back on."
       }
 
       statut() {
-        if killswitch_actif; then echo "killswitch : actif"; else echo "killswitch : EN PAUSE"; fi
+        if killswitch_actif; then echo "killswitch: on"; else echo "killswitch: PAUSED"; fi
         if systemctl is-active --quiet wg-quick-wg-vpn; then
           last=$(wg show wg-vpn latest-handshakes 2>/dev/null | awk '{print $2}')
           if [ -n "$last" ] && [ "$last" != 0 ]; then
-            echo "VPN wg-vpn : actif (dernier échange il y a $(( $(date +%s) - last )) s)"
+            echo "VPN wg-vpn: up (last handshake $(( $(date +%s) - last )) s ago)"
           else
-            echo "VPN wg-vpn : actif (pas encore d'échange)"
+            echo "VPN wg-vpn: up (no handshake yet)"
           fi
         else
-          echo "VPN wg-vpn : ARRÊTÉ"
+          echo "VPN wg-vpn: DOWN"
         fi
         if systemctl is-active --quiet wg-vpn-watchdog.timer; then
-          echo "surveillance : active"
+          echo "watchdog: on"
         else
-          echo "surveillance : EN PAUSE"
+          echo "watchdog: PAUSED"
         fi
         if systemctl is-active --quiet "$timer.timer"; then
-          echo "reprise automatique :"
+          echo "automatic resume:"
           systemctl list-timers --no-pager "$timer.timer" | sed -n 2p
         fi
       }

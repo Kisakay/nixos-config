@@ -131,8 +131,8 @@ let
 
       _cheat_section "VPN + killswitch"
       _cheat_row $'' "vpn pause [time]"  "pause VPN + killswitch (15 min default, 0 = no limit)"
-      _cheat_row $'' "vpn reprise"       "turn killswitch + VPN back on now"
-      _cheat_row $'' "vpn statut"        "show VPN, killswitch & auto-resume state"
+      _cheat_row $'' "vpn resume"        "turn killswitch + VPN back on now"
+      _cheat_row $'' "vpn status"        "show VPN, killswitch & auto-resume state"
 
       printf '  %s│%s\n' "$_cheat_dim" "$_cheat_reset"
       # Petit blåhaj (nf-md-shark) + drapeau trans (emoji 🏳️‍⚧️, Noto Color Emoji)

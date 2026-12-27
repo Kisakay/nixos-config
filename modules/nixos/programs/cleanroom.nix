@@ -19,7 +19,7 @@ let
 
   cleanroom = pkgs.writeShellScriptBin "cleanroom" ''
     if [ ! -x ${binary} ]; then
-      echo "Cleanroom n'est pas installé (${binary} introuvable)." >&2
+      echo "Cleanroom is not installed (${binary} not found)." >&2
       exit 0  # pas d'échec : le démarrage de session ne doit pas relancer en boucle
     fi
     export LD_LIBRARY_PATH=${lib.makeLibraryPath runtimeLibs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
@@ -37,12 +37,12 @@ let
 
   cleanroomd = pkgs.writeShellScriptBin "cleanroomd-session" ''
     if [ ! -x ${serverDir}/cleanroomd ]; then
-      echo "Le serveur Cleanroom n'est pas installé (${serverDir}/cleanroomd introuvable)." >&2
+      echo "The Cleanroom server is not installed (${serverDir}/cleanroomd not found)." >&2
       exit 0
     fi
     library=$(${pkgs.jq}/bin/jq -r '.library // empty' "$HOME/.cleanroom.json" 2>/dev/null)
     if [ -z "$library" ] || [ ! -d "$library" ]; then
-      echo "Aucune bibliothèque Cleanroom configurée (~/.cleanroom.json)." >&2
+      echo "No Cleanroom library configured (~/.cleanroom.json)." >&2
       exit 0
     fi
     # Lancé par systemd au démarrage de session, avec un PATH minimal : on y remet celui de la session
@@ -59,7 +59,7 @@ let
   desktopItem = pkgs.makeDesktopItem {
     name = "cleanroom";
     desktopName = "Cleanroom";
-    comment = "Visionner, dédupliquer et classer les photos";
+    comment = "View, deduplicate and sort photos";
     exec = "cleanroom";
     icon = "folder-pictures";
     categories = [
