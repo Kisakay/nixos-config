@@ -1,6 +1,6 @@
 # nixos-config
 
-Configuration NixOS flake-based pour une **tour desktop** (Ryzen 7 5700X, RX 7600 XT, B550), desktop COSMIC.
+Configuration NixOS flake-based pour une **tour desktop** (Ryzen 7 5700X, RX 7600 XT, B550), session niri + Noctalia, avec les applications COSMIC (fichiers, terminal, lecteur, visionneuse).
 
 ## Utilisation
 
@@ -14,6 +14,17 @@ nix flake update
 # Formater le code
 nix fmt
 ```
+
+## Session niri
+
+`Super+F1` (ou le clavier dans la barre) affiche tous les raccourcis, avec recherche. Les réglages se rechargent à la sauvegarde, sans rebuild :
+
+- `rice/niri/config.kdl` : écrans, raccourcis, règles de fenêtres
+- `rice/noctalia/config.toml` : barre, dock, lanceur, thème (la fenêtre de réglages de Noctalia passe devant)
+- `rice/noctalia/plugins/shortcuts` : la fenêtre des raccourcis, remplie depuis `config.kdl`
+- `rice/niri/mimeapps.list` : applications par défaut sous niri
+- `modules/nixos/desktop/session.nix` : écran de connexion, applications COSMIC, trousseau et services
+- `modules/nixos/desktop/niri.nix` : paquets, plugins Noctalia figés, luminosité des écrans externes
 
 ## Notes
 

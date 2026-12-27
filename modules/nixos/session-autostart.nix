@@ -3,7 +3,7 @@
 let
   # Apps lancées à l'ouverture de la session graphique. On passe par des
   # services systemd utilisateur (et pas ~/.config/autostart, vidé par
-  # clear-autostart.nix), liés à graphical-session.target (COSMIC l'active).
+  # clear-autostart.nix), liés à graphical-session.target (niri l'active).
   # Les binaires viennent du profil système pour garder les wrappers NixOS
   # (setcap de gpu-screen-recorder, etc.).
   bin = name: "/run/current-system/sw/bin/${name}";

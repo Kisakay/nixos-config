@@ -57,17 +57,15 @@ let
   # the mode closest to the client's screen, so the picture fills it without
   # black bars, and is scaled up so text stays readable. When it ends both
   # go back to the desk layout below. Sunshine's environment carries
-  # WAYLAND_DISPLAY (for cosmic-randr) and SUNSHINE_CLIENT_WIDTH/HEIGHT.
-  # If Sunshine dies mid-stream the undo never runs: `screens-restore`, or
-  # COSMIC's display settings, bring the desk layout back.
+  # NIRI_SOCKET and SUNSHINE_CLIENT_WIDTH/HEIGHT.
+  # If Sunshine dies mid-stream the undo never runs: `screens-restore` brings
+  # the desk layout back.
 
   # Scale for the AORUS at 2560 px wide; smaller modes get a smaller scale so
   # the desktop keeps the same apparent size (1680x1050 -> 1.15).
   streamScale = "1.75";
 
-  randr = "${pkgs.cosmic-randr}/bin/cosmic-randr";
-  aorus = "DP-2 2560 1440 --refresh 169.998 --pos-x 0 --pos-y 0";
-  lg = "HDMI-A-1 2560 1440 --refresh 59.951 --pos-x 2560 --pos-y 0 --transform rotate90";
+  niri = "${pkgs.niri}/bin/niri";
 
   # Mode for the client (fw12 asks 1920x1200, the AORUS has no such mode):
   #   1. the client's exact resolution, if the AORUS has it;
@@ -79,20 +77,19 @@ let
   streamScreens = pkgs.writeShellApplication {
     name = "sunshine-stream-screens";
     runtimeInputs = with pkgs; [
-      cosmic-randr
       gawk
-      gnused
+      jq
+      niri
     ];
     text = ''
       cw="''${SUNSHINE_CLIENT_WIDTH:-2560}"
       ch="''${SUNSHINE_CLIENT_HEIGHT:-1440}"
 
       # "width height refresh" for each DP-2 mode.
-      modes="$(cosmic-randr list | sed 's/\x1b\[[0-9;]*m//g' | awk '
-        /^[A-Za-z]/ { inside = ($1 == "DP-2") }
-        inside && $1 ~ /^[0-9]+x[0-9]+$/ && $2 == "@" {
-          split($1, r, "x"); print r[1], r[2], $3
-        }')"
+      # niri reports millihertz and wants exactly three decimals back.
+      modes="$(niri msg --json outputs | jq -r '
+        .["DP-2"].modes[] | "\(.width) \(.height) \(.refresh_rate)"' |
+        awk '{ printf "%d %d %.3f\n", $1, $2, $3 / 1000 }')"
 
       pick="$(echo "$modes" | awk -v cw="$cw" -v ch="$ch" '
         function better(w, h, f) {
@@ -117,14 +114,18 @@ let
       read -r w h hz <<<"$pick"
       scale="$(awk -v s=${streamScale} -v w="$w" 'BEGIN { printf "%.2f", int(s * w / 2560 * 20 + 0.5) / 20 }')"
 
-      cosmic-randr disable HDMI-A-1
-      cosmic-randr mode DP-2 "$w" "$h" --refresh "$hz" --pos-x 0 --pos-y 0 --scale "$scale"
+      niri msg output HDMI-A-1 off
+      niri msg output DP-2 mode "''${w}x''${h}@''${hz}"
+      niri msg output DP-2 scale "$scale"
     '';
   };
   screensRestore = pkgs.writeShellScriptBin "screens-restore" ''
-    ${randr} mode ${aorus} --scale 1
-    ${randr} enable HDMI-A-1
-    ${randr} mode ${lg}
+    # Same layout as rice/niri/config.kdl.
+    ${niri} msg output DP-2 mode 2560x1440@169.998
+    ${niri} msg output DP-2 scale 1
+    ${niri} msg output DP-2 position set 0 0
+    ${niri} msg output HDMI-A-1 on
+    exec ${niri} msg output HDMI-A-1 position set 2560 0
   '';
 
   nft = "${pkgs.nftables}/bin/nft";
@@ -137,7 +138,7 @@ in
   services.sunshine = {
     enable = true;
     autoStart = true;
-    # DRM/KMS capture: the only capture method that works under COSMIC.
+    # DRM/KMS capture: does not depend on the compositor.
     capSysAdmin = true;
     openFirewall = false;
 

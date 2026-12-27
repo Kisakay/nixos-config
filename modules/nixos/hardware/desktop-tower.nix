@@ -7,7 +7,7 @@
   services.fwupd.enable = true;
 
   # Tour desktop Ryzen : power-profiles-daemon suffit (profils balanced/
-  # performance exposés à COSMIC). PAS system76-power : conçu pour les
+  # performance exposés à Noctalia). PAS system76-power : conçu pour les
   # laptops System76, il spamme "does not have switchable graphics"
   # sur une tour mono-GPU discrète.
   hardware.system76.power-daemon.enable = lib.mkForce false;

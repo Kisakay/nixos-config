@@ -1,0 +1,28 @@
+# Default apps under niri (~/.config/niri-mimeapps.list).
+# Anything not listed here comes from ~/.config/mimeapps.list.
+[Default Applications]
+image/png=org.gnome.Loupe.desktop
+image/jpeg=org.gnome.Loupe.desktop
+image/gif=org.gnome.Loupe.desktop
+image/webp=org.gnome.Loupe.desktop
+image/avif=org.gnome.Loupe.desktop
+image/bmp=org.gnome.Loupe.desktop
+image/tiff=org.gnome.Loupe.desktop
+image/heic=org.gnome.Loupe.desktop
+image/heif=org.gnome.Loupe.desktop
+image/jxl=org.gnome.Loupe.desktop
+image/svg+xml=org.gnome.Loupe.desktop
+image/vnd.microsoft.icon=org.gnome.Loupe.desktop
+video/mp4=mpv.desktop
+video/webm=mpv.desktop
+video/x-matroska=mpv.desktop
+video/quicktime=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/mpeg=mpv.desktop
+video/ogg=mpv.desktop
+video/x-flv=mpv.desktop
+video/3gpp=mpv.desktop
+video/mp2t=mpv.desktop
+video/x-m4v=mpv.desktop
+video/x-ms-wmv=mpv.desktop
+inode/directory=com.system76.CosmicFiles.desktop

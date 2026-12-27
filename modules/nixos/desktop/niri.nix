@@ -1,0 +1,97 @@
+{ pkgs, ... }:
+
+# niri + Noctalia session.
+#
+# Settings live in rice/niri and rice/noctalia, linked from ~/.config: they
+# reload on save, no rebuild.
+
+let
+  System = import ../../../hosts/computer/username.nix;
+  rice = "/etc/nixos/rice";
+
+  # `focus-or-launch <app-id regex> <command…>`: focuses the app's window (the
+  # next one if it already has focus), launches the app if it is not open.
+  focusOrLaunch = pkgs.writeShellApplication {
+    name = "focus-or-launch";
+    runtimeInputs = [
+      pkgs.niri
+      pkgs.jq
+    ];
+    text = ''
+      pattern="$1"
+      shift
+      id="$(niri msg --json windows | jq -r --arg re "$pattern" '
+        [.[] | select((.app_id // "") | test($re; "i"))] | sort_by(.id) as $w
+        | ($w | map(.is_focused) | index(true)) as $i
+        | if ($w | length) == 0 then empty
+          elif $i == null then $w[0].id
+          else $w[($i + 1) % ($w | length)].id end')"
+      if [ -n "$id" ]; then
+        exec niri msg action focus-window --id "$id"
+      fi
+      exec niri msg action spawn -- "$@"
+    '';
+  };
+
+  communityPlugins = pkgs.fetchFromGitHub {
+    owner = "noctalia-dev";
+    repo = "community-plugins";
+    rev = "2aa247e8fcfee57e520048e02eca3e33dfebfe67";
+    hash = "sha256-cJDeFpjLFszUTJ5JPPT2T3RWjtG10Vxiuc1Yy/8shgM=";
+  };
+
+  officialPlugins = pkgs.fetchFromGitHub {
+    owner = "noctalia-dev";
+    repo = "official-plugins";
+    rev = "0f2a361af7d3e9fc3f7c23215ac7df2cfbcf9196";
+    hash = "sha256-YusIGAgoCIaLmRJ54q4bW4uJXnNrUALJ0D95wdgw9Hw=";
+  };
+
+  # Plugins pinned to a reviewed version. claudecode can renew the OAuth token of
+  # ~/.claude/.credentials.json by itself; racing Claude Code for it can log it
+  # out. Without a refresh token it only reads the one Claude Code maintains.
+  noctaliaPlugins = pkgs.runCommand "noctalia-plugins" { } ''
+    out=$out/share/noctalia-plugins
+    mkdir -p "$out"
+    cp -r ${communityPlugins}/claudecode ${officialPlugins}/screen_recorder "$out/"
+    chmod -R u+w "$out"
+    substituteInPlace "$out/claudecode/get-claude-usage" --replace-fail \
+      "refresh_token=\$(jq -r '.claudeAiOauth.refreshToken // \"\"' \"\$creds_file\" 2>/dev/null || echo \"\")" \
+      'refresh_token=""'
+  '';
+in
+{
+  programs.niri = {
+    enable = true;
+    useNautilus = false; # GTK file picker: Nautilus pulls in GNOME's indexer
+  };
+
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+    systemd.target = "niri.service";
+  };
+
+  environment.pathsToLink = [ "/share/noctalia-plugins" ];
+
+  environment.systemPackages = [
+    focusOrLaunch
+    noctaliaPlugins
+    pkgs.xwayland-satellite # X11 apps (Steam, games): niri starts it on demand
+    pkgs.bibata-cursors
+    pkgs.slurp # area selection for the screen recorder
+  ];
+
+  # External screens brightness (DDC/CI): /dev/i2c-* for the i2c group.
+  hardware.i2c.enable = true;
+  users.users.${System.Username}.extraGroups = [ "i2c" ];
+
+  systemd.user.tmpfiles.users.${System.Username}.rules = [
+    "d %h/.config/niri 0755 - - -"
+    "d %h/.config/noctalia 0755 - - -"
+    "d %h/Pictures/Screenshots 0755 - - -"
+    "L %h/.config/niri/config.kdl - - - - ${rice}/niri/config.kdl"
+    "L %h/.config/niri-mimeapps.list - - - - ${rice}/niri/mimeapps.list"
+    "L %h/.config/noctalia/config.toml - - - - ${rice}/noctalia/config.toml"
+  ];
+}

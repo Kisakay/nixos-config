@@ -1,7 +1,8 @@
 {
   imports = [
     ./audio.nix
-    ./cosmic.nix
     ./fonts.nix
+    ./niri.nix
+    ./session.nix
   ];
 }

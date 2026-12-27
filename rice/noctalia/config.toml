@@ -1,0 +1,441 @@
+# Noctalia: bar, dock, launcher, notifications, lock screen.
+#
+# ~/.config/noctalia/config.toml links to this file: reloaded on save. What you
+# change in the settings window is written to
+# ~/.local/state/noctalia/settings.toml and WINS over this file.
+
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+lang = "en"
+polkit_agent = true
+setup_wizard_enabled = false
+launch_apps_as_systemd_services = true
+niri_overview_type_to_launch_enabled = true
+niri_overview_close_on_launch_enabled = true
+screen_time_enabled = false
+
+[shell.animation]
+speed = 0.8
+
+[shell.panel]
+transparency_mode = "glass"
+open_near_click_control_center = true
+
+[shell.launcher]
+app_grid = false
+pinned = ["zen-beta", "com.system76.CosmicFiles", "com.system76.CosmicTerm", "dev.zed.Zed", "discord", "org.telegram.desktop", "steam"]
+
+[shell.launcher.providers.session]
+global = true
+
+# The login screen follows the wallpaper and colours.
+[shell.greeter_sync]
+auto_sync = true
+
+[shell.screenshot]
+directory = "~/Pictures/Screenshots"
+copy_to_clipboard = true
+save_to_file = true
+
+# ── Colours and wallpaper ─────────────────────────────────────────────
+
+[theme]
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+# niri and btop only: the GTK/Qt templates would overwrite your app themes.
+[theme.templates]
+builtin_ids = ["niri", "btop"]
+
+[wallpaper]
+directory = "~/Pictures/Wallpapers"   # drop images here, then Super+Shift+W
+transition = ["fade"]
+transition_duration = 600
+
+[wallpaper.default]
+path = "~/Downloads/wp6011942-275705634.jpg"
+
+# ── Top bar ────────────────────────────────────────────────────────
+
+[bar]
+order = ["main", "dock"]
+
+[bar.main]
+position = "top"
+thickness = 34
+margin_ends = 10
+margin_edge = 6
+radius = 14
+background_opacity = 0.55
+compositor_blur = true
+border = "outline_variant"
+border_width = 1.0
+widget_spacing = 12
+start = ["launcher", "workspaces", "active_window"]
+center = ["clock", "weather"]
+end = ["media", "ai", "cpu", "gpu", "vram", "ram", "recorder", "screenshot", "shortcuts", "tray", "volume", "mic", "brightness", "notifications", "control-center"]
+
+# The portrait screen is narrow: essentials only.
+[bar.main.monitor.portrait]
+match = "HDMI-A-1"
+start = ["workspaces", "active_window"]
+center = ["clock"]
+end = ["volume", "brightness", "control-center"]
+
+[widget.media]
+hide_when_no_media = true
+
+[widget.workspaces]
+style = "regular"
+label_source = "id"
+hide_when_empty = false
+
+[widget.workspaces.actions]
+scroll_up = "workspace-switch prev"
+scroll_down = "workspace-switch next"
+
+[widget.active_window]
+max_length = 260
+
+[widget.clock]
+format = "{:%a %d %b  %H:%M}"
+
+# Claude quota: 5 h window + week. Click for details.
+[widget.ai]
+type = "jrohland/claudecode:pill"
+pill_metric = "both"
+pill_style = "glyph_text"
+
+[widget.cpu]
+type = "sysmon"
+show_glyph = false
+custom_label = "CPU"
+stat = "cpu_usage"
+visualization = "none"
+
+[widget.gpu]
+type = "sysmon"
+show_glyph = false
+custom_label = "GPU"
+stat = "gpu_usage"
+visualization = "none"
+
+[widget.vram]
+type = "sysmon"
+show_glyph = false
+custom_label = "VRAM"
+stat = "gpu_vram"
+visualization = "none"
+
+[widget.ram]
+type = "sysmon"
+show_glyph = false
+custom_label = "RAM"
+stat = "ram_pct"
+visualization = "none"
+
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
+
+[widget.shortcuts]
+type = "custom_button"
+glyph = "keyboard"
+tooltip = "Keyboard shortcuts (Super+F1)"
+
+[widget.shortcuts.actions]
+left = "panel-toggle kisakay/shortcuts:cheatsheet"
+
+[widget.tray]
+drawer = false
+hide_passive = false
+
+# Click: outputs and per-app volumes. Wheel: volume.
+[widget.volume]
+device = "output"
+
+[widget.mic]
+type = "volume"
+device = "input"
+show_label = false
+
+# ── Dock: JetBrains Mono (Nerd Font) icons ─────────────────────────────
+# Click: focuses the window if the app is open, otherwise launches it.
+# Middle click: opens a new window.
+# Other icons: https://www.nerdfonts.com/cheat-sheet, paste into `label`.
+# Hides when the workspace has windows: push the mouse to the bottom.
+
+[bar.dock]
+enabled = false
+position = "bottom"
+thickness = 50
+margin_ends = "30%"
+margin_edge = 8
+radius = 18
+background_opacity = 0.55
+compositor_blur = true
+border = "outline_variant"
+border_width = 1.0
+smart_auto_hide = true
+reserve_space = false
+widget_spacing = 18
+start = []
+center = ["dock_web", "dock_files", "dock_term", "dock_code", "dock_git", "dock_discord", "dock_telegram", "dock_signal", "dock_mail", "dock_music", "dock_steam", "running"]
+end = []
+
+[bar.dock.monitor.main]
+match = "DP-2"
+enabled = true
+
+# Everything that is open, in monochrome.
+[widget.running]
+type = "taskbar"
+colorize_icons = true
+
+[widget.dock_web]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = "󰖟"
+tooltip = "Zen"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_web.actions]
+left = "exec focus-or-launch '^zen' zen-beta"
+middle = "exec zen-beta"
+
+[widget.dock_files]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = "󰉋"
+tooltip = "Files"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_files.actions]
+left = "exec focus-or-launch 'CosmicFiles' cosmic-files"
+middle = "exec cosmic-files"
+
+[widget.dock_term]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = ""
+tooltip = "Terminal"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_term.actions]
+left = "exec focus-or-launch 'CosmicTerm' cosmic-term"
+middle = "exec cosmic-term"
+
+[widget.dock_code]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = ""
+tooltip = "Zed"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_code.actions]
+left = "exec focus-or-launch 'dev.zed' zeditor"
+middle = "exec zeditor"
+
+[widget.dock_git]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = ""
+tooltip = "GitHub ReDesktop"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_git.actions]
+left = "exec focus-or-launch 'GithubReDesktop' github-redesktop"
+middle = "exec github-redesktop"
+
+[widget.dock_discord]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = "󰙯"
+tooltip = "Discord"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_discord.actions]
+left = "exec focus-or-launch '^discord' discord"
+middle = "exec discord"
+
+[widget.dock_telegram]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = ""
+tooltip = "Telegram"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_telegram.actions]
+left = "exec focus-or-launch 'telegram' Telegram"
+middle = "exec Telegram"
+
+[widget.dock_signal]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = "󰭹"
+tooltip = "Signal"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_signal.actions]
+left = "exec focus-or-launch '^signal' signal-desktop"
+middle = "exec signal-desktop"
+
+[widget.dock_mail]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = "󰇮"
+tooltip = "Thunderbird"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_mail.actions]
+left = "exec focus-or-launch 'thunderbird' thunderbird"
+middle = "exec thunderbird"
+
+[widget.dock_music]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = ""
+tooltip = "Tidal"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_music.actions]
+left = "exec focus-or-launch 'tidal' tidal-hifi"
+middle = "exec tidal-hifi"
+
+[widget.dock_steam]
+type = "custom_button"
+glyph = ""
+show_glyph = false
+label = ""
+tooltip = "Steam"
+font_family = "JetBrainsMono Nerd Font"
+font_scale = 1.8
+[widget.dock_steam.actions]
+left = "exec focus-or-launch '^steam$' steam"
+middle = "exec steam"
+
+# ── Everything else ──────────────────────────────────────────────────────────────
+
+[dock]
+enabled = false   # replaced by [bar.dock]
+
+[brightness]
+enable_ddcutil = true       # external screens brightness, over the cable
+minimum_brightness = 0.05
+
+[audio]
+enable_overdrive = true     # up to 150 %
+
+[nightlight]
+enabled = true
+temperature_night = 4200
+
+# Google account: Settings → Calendar → Accounts → Edit → Save and Connect.
+# Read-only; the token goes to the keyring, not here.
+[calendar]
+enabled = true
+
+[calendar.account.google]
+type = "google"
+name = "Google"
+
+[weather]
+enabled = true
+unit = "celsius"
+
+[location]
+address = "Brest, Bretagne, France"
+# Night light times.
+custom_schedule = true
+sunset = "21:00"
+sunrise = "07:30"
+
+[notification]
+follow_focused_output = true
+background_opacity = 0.65
+
+[osd]
+background_opacity = 0.65
+position = "bottom_center"
+follow_focused_output = true
+
+[lockscreen]
+blur_intensity = 0.6
+transition = ["fade"]
+transition_duration = 400
+
+# Automatic lock and screen off: set `enabled` to true.
+[idle.behavior.lock]
+timeout = 900
+action = "lock"
+enabled = false
+
+[idle.behavior.screen-off]
+timeout = 1200
+action = "screen_off"
+enabled = false
+
+[[control_center.shortcuts]]
+type = "nightlight"
+[[control_center.shortcuts]]
+type = "notification"
+[[control_center.shortcuts]]
+type = "caffeine"
+[[control_center.shortcuts]]
+type = "mic_mute"
+[[control_center.shortcuts]]
+type = "clipboard"
+[[control_center.shortcuts]]
+type = "session"
+
+# ── Plugins ──────────────────────────────────────────────────────────────
+# Pinned by Nix (modules/nixos/desktop/niri.nix): no code is downloaded or
+# updated in the background.
+
+[plugins]
+enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts"]
+auto_update = "none"
+
+[[plugins.source]]
+name = "nix"
+kind = "path"
+location = "/run/current-system/sw/share/noctalia-plugins"
+enabled = true
+
+# Home-made plugins, editable without a rebuild.
+[[plugins.source]]
+name = "rice"
+kind = "path"
+location = "/etc/nixos/rice/noctalia/plugins"
+enabled = true
+
+[[plugins.source]]
+name = "official"
+kind = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled = false
+
+[[plugins.source]]
+name = "community"
+kind = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled = false
+
+[plugin_settings."jrohland/claudecode"]
+refresh_interval = 5
+currency = "usd"
+
+[plugin_settings."noctalia/screen_recorder"]
+video_source = "focused"
+audio_source = "both"
+hide_inactive = true

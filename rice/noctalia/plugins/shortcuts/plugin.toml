@@ -1,0 +1,19 @@
+id = "kisakay/shortcuts"
+name = "Shortcuts"
+version = "1.0.0"
+plugin_api = 43
+author = "kisakay"
+license = "MIT"
+dependencies = []
+tags = ["utility"]
+icon = "keyboard"
+description = "Keyboard shortcut cheat sheet, read from the niri config."
+
+[[panel]]
+id = "cheatsheet"
+entry = "panel.luau"
+width = 1000
+height = 720
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
