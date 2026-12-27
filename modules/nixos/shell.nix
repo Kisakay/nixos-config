@@ -61,6 +61,14 @@ let
           esac
         done
 
+        # Without arguments, pick up the last conversation of this folder, if any.
+        if [ "$#" -eq 0 ]; then
+          local sessions="$HOME/.claude/projects/$(printf '%s' "$PWD" | sed 's/[^a-zA-Z0-9]/-/g')"
+          if [ -n "$(find "$sessions" -maxdepth 1 -name '*.jsonl' -print -quit 2>/dev/null)" ]; then
+            set -- --continue
+          fi
+        fi
+
         # Flags go last: --mcp-config takes several values and would swallow a prompt.
         command claude "$@" --mcp-config "$mcp" \
           --dangerously-load-development-channels server:discord-session
