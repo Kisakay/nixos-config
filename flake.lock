@@ -20,26 +20,6 @@
         "type": "github"
       }
     },
-    "easypeasyeffects": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796311179,
-        "narHash": "sha256-pSLRqQ2n76DWkBFHxs/5T0h/gawEdawxFFy7uq6KIW0=",
-        "owner": "Kisakay",
-        "repo": "EasyPeasyEffects",
-        "rev": "e988e4eebb455ddc7ee66ff3c15408deb92f88fb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Kisakay",
-        "repo": "EasyPeasyEffects",
-        "type": "github"
-      }
-    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -122,11 +102,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1798133650,
-        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+        "lastModified": 1798271609,
+        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "github"
       },
       "original": {
@@ -155,11 +135,11 @@
     "qxchat-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1791121965,
-        "narHash": "sha256-3lneA4Gu0aEoVH01hve/slQmYUEIOkm9aF+LqSUl6wY=",
+        "lastModified": 1798320495,
+        "narHash": "sha256-NURKotgN4ZOLwgjk/TjTrBYRdI0+ZvA5VUPHuj/oXSs=",
         "ref": "main",
-        "rev": "72f0f74c3998cc32f550dca5d4b23fd0465d1d83",
-        "revCount": 631,
+        "rev": "3d3bff52c4224f32b4b620abaf14f505a548bb99",
+        "revCount": 632,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/lqxp/app.git"
@@ -174,7 +154,6 @@
     "root": {
       "inputs": {
         "cosmic-advanced-player": "cosmic-advanced-player",
-        "easypeasyeffects": "easypeasyeffects",
         "github-redesktop": "github-redesktop",
         "nightcord": "nightcord",
         "nixpkgs": "nixpkgs",
