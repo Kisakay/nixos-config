@@ -62,6 +62,10 @@ in
     ];
   };
 
+  # NetworkManager does not manage br0, so it reports "local only" and GNOME
+  # apps believe they are offline: let them read the routes from the kernel.
+  environment.sessionVariables.GIO_USE_NETWORK_MONITOR = "netlink";
+
   # Bridge natif pour les VMs libvirt (enp4s0 esclave, IP statique sur br0).
   # NetworkManager ne touche ni enp4s0 ni br0 (voir unmanaged ci-dessus).
   networking = {
