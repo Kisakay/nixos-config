@@ -72,6 +72,24 @@ in
     systemd.target = "niri.service";
   };
 
+  # Reopens the last session's apps where they were. To start afresh, delete
+  # ~/.local/state/niri-session/session.json while logged out.
+  systemd.user.services.niri-session = {
+    description = "Save and restore the niri session";
+    wantedBy = [ "niri.service" ];
+    partOf = [ "graphical-session.target" ];
+    after = [
+      "graphical-session.target"
+      "noctalia.service"
+    ];
+    path = [ pkgs.systemd ];
+    serviceConfig = {
+      ExecStart = "${pkgs.python3}/bin/python3 -u ${../scripts/niri-session.py}";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
   environment.pathsToLink = [ "/share/noctalia-plugins" ];
 
   environment.systemPackages = [

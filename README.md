@@ -25,6 +25,7 @@ nix fmt
 - `rice/niri/mimeapps.list` : applications par défaut sous niri
 - `modules/nixos/desktop/session.nix` : écran de connexion, applications COSMIC, trousseau et services
 - `modules/nixos/desktop/niri.nix` : paquets, plugins Noctalia figés, luminosité des écrans externes
+- `modules/nixos/scripts/niri-session.py` : rouvre au login les applications de la dernière session, à leur place
 
 ## Notes
 
