@@ -73,14 +73,14 @@ border = "outline_variant"
 border_width = 1.0
 widget_spacing = 12
 start = ["launcher", "workspaces", "active_window"]
-center = ["clock", "weather"]
+center = ["clock", "tasks", "weather"]
 end = ["media", "ai", "cpu", "gpu", "vram", "ram", "recorder", "screenshot", "shortcuts", "tray", "volume", "mic", "brightness", "notifications", "control-center"]
 
 # The portrait screen is narrow: essentials only.
 [bar.main.monitor.portrait]
 match = "HDMI-A-1"
 start = ["workspaces", "active_window"]
-center = ["clock"]
+center = ["clock", "tasks"]
 end = ["volume", "brightness", "control-center"]
 
 [widget.media]
@@ -100,6 +100,10 @@ max_length = 260
 
 [widget.clock]
 format = "{:%a %d %b  %H:%M}"
+
+# Google Tasks (Super+O).
+[widget.tasks]
+type = "kisakay/tasks:bar"
 
 # Claude quota: 5 h window + week. Click for details.
 [widget.ai]
@@ -349,6 +353,12 @@ enabled = true
 type = "google"
 name = "Google"
 
+# Dated Google Tasks, written by the kisakay/tasks plugin.
+[calendar.account.tasks]
+type = "vdir"
+name = "Tasks"
+path = "/home/kisakay/.local/share/google-tasks"
+
 [weather]
 enabled = true
 unit = "celsius"
@@ -403,7 +413,7 @@ type = "session"
 # updated in the background.
 
 [plugins]
-enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts"]
+enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts", "kisakay/tasks"]
 auto_update = "none"
 
 [[plugins.source]]

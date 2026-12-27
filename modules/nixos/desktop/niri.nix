@@ -33,6 +33,18 @@ let
     '';
   };
 
+  # Used by the kisakay/tasks plugin (rice/noctalia/plugins/tasks).
+  googleTasks = pkgs.writeShellApplication {
+    name = "google-tasks";
+    runtimeInputs = [
+      pkgs.python3
+      pkgs.systemd
+    ];
+    text = ''
+      exec python3 ${../scripts/google-tasks.py} "$@"
+    '';
+  };
+
   communityPlugins = pkgs.fetchFromGitHub {
     owner = "noctalia-dev";
     repo = "community-plugins";
@@ -94,11 +106,16 @@ in
 
   environment.systemPackages = [
     focusOrLaunch
+    googleTasks
+    pkgs.gnome-online-accounts-gtk # connects the Google account
     noctaliaPlugins
     pkgs.xwayland-satellite # X11 apps (Steam, games): niri starts it on demand
     pkgs.bibata-cursors
     pkgs.slurp # area selection for the screen recorder
   ];
+
+  # Gives google-tasks access to the account; credentials stay in the keyring.
+  services.gnome.gnome-online-accounts.enable = true;
 
   # External screens brightness (DDC/CI): /dev/i2c-* for the i2c group.
   hardware.i2c.enable = true;
@@ -107,6 +124,7 @@ in
   systemd.user.tmpfiles.users.${System.Username}.rules = [
     "d %h/.config/niri 0755 - - -"
     "d %h/.config/noctalia 0755 - - -"
+    "d %h/.local/share/google-tasks 0700 - - -"
     "d %h/Pictures/Screenshots 0755 - - -"
     "L %h/.config/niri/config.kdl - - - - ${rice}/niri/config.kdl"
     "L %h/.config/niri-mimeapps.list - - - - ${rice}/niri/mimeapps.list"

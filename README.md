@@ -22,6 +22,7 @@ nix fmt
 - `rice/niri/config.kdl` : écrans, raccourcis, règles de fenêtres
 - `rice/noctalia/config.toml` : barre, dock, lanceur, thème (la fenêtre de réglages de Noctalia passe devant)
 - `rice/noctalia/plugins/shortcuts` : la fenêtre des raccourcis, remplie depuis `config.kdl`
+- `rice/noctalia/plugins/tasks` : la todo Google Tasks à côté de l'horloge (synchro : `modules/nixos/scripts/google-tasks.py`)
 - `rice/niri/mimeapps.list` : applications par défaut sous niri
 - `modules/nixos/desktop/session.nix` : écran de connexion, applications COSMIC, trousseau et services
 - `modules/nixos/desktop/niri.nix` : paquets, plugins Noctalia figés, luminosité des écrans externes

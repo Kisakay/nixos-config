@@ -194,6 +194,7 @@ binds {
     Mod+A hotkey-overlay-title="Sound: outputs, mics, volumes" { spawn "noctalia" "msg" "panel-toggle" "control-center" "audio"; }
     Mod+N hotkey-overlay-title="Notifications" { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
     Mod+I hotkey-overlay-title="AI usage" { spawn "noctalia" "msg" "panel-toggle" "jrohland/claudecode:popout"; }
+    Mod+O hotkey-overlay-title="To-do list (Google Tasks)" { spawn "noctalia" "msg" "panel-toggle" "kisakay/tasks:panel"; }
     Mod+V hotkey-overlay-title="Clipboard history" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
     Mod+Period hotkey-overlay-title="Emoji" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/emo "; }
     Mod+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
