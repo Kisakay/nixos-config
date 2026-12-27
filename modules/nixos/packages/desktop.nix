@@ -1,5 +1,20 @@
 { pkgs, inputs, ... }:
 
+let
+  # Electron picks the keyring from the desktop's name and does not know niri:
+  # without this flag it cannot decrypt the app's database key, and Signal
+  # refuses to open its (intact) database.
+  withKeyring =
+    exe: pkg:
+    pkgs.symlinkJoin {
+      name = "${exe}-keyring";
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram "$out/bin/${exe}" --add-flags --password-store=gnome-libsecret
+      '';
+    };
+in
 {
   # Overlay plein écran façon ShadowPlay (Alt+Z), au lieu de l'ancienne UI GTK
   programs.gpu-screen-recorder = {
@@ -10,8 +25,8 @@
   environment.systemPackages = with pkgs; [
     thunderbird
     telegram-desktop
-    signal-desktop
-    element-desktop
+    (withKeyring "signal-desktop" signal-desktop)
+    (withKeyring "element-desktop" element-desktop)
     session-desktop
 
     # mumble

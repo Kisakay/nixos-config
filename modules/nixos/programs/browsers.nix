@@ -7,7 +7,8 @@
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ]
   ++ (with pkgs; [
-    chromium
+    # Chromium does not know niri: point it to the keyring its cookies use.
+    (chromium.override { commandLineArgs = "--password-store=gnome-libsecret"; })
     tor-browser
   ]);
 }
