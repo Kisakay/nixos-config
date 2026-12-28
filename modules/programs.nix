@@ -25,12 +25,12 @@ let
     POLICY_DIR="/sys/devices/system/cpu/cpufreq"
 
     if [[ $EUID -ne 0 ]]; then
-      echo "Erreur : lance cette commande avec sudo."
+      echo "Error: run this command with sudo."
       exit 1
     fi
 
     if [[ ! -d "$INTEL_PSTATE" || ! -d "$POLICY_DIR" ]]; then
-      echo "Erreur : Intel P-State ou CPUFreq indisponible."
+      echo "Error: Intel P-State or CPUFreq is not available."
       exit 1
     fi
 
@@ -150,14 +150,14 @@ let
     # pcsend <fichier_local> [dest depuis ~ du host]
     pcsend() {
       if [ -z "$1" ]; then
-        echo "usage: pcsend <fichier_local> [dest depuis ~ du host]"; return 1
+        echo "usage: pcsend <local_file> [dest from the host's ~]"; return 1
       fi
       rsync -avh --progress -- "$1" "pc:''${2:-}"
     }
     # pcget <chemin depuis ~ du host> [dest_locale]
     pcget() {
       if [ -z "$1" ]; then
-        echo "usage: pcget <chemin depuis ~ du host> [dest_locale]"; return 1
+        echo "usage: pcget <path from the host's ~> [local_dest]"; return 1
       fi
       rsync -avh --progress -- "pc:$1" "''${2:-.}"
     }
@@ -212,8 +212,8 @@ let
 
     _cheat_section "VPN + killswitch"
     _cheat_row $'' "vpn pause [time]"  "pause VPN + killswitch (15 min default, 0 = no limit)"
-    _cheat_row $'' "vpn reprise"       "turn killswitch + VPN back on now"
-    _cheat_row $'' "vpn statut"        "show VPN, killswitch & auto-resume state"
+    _cheat_row $'' "vpn resume"        "turn killswitch + VPN back on now"
+    _cheat_row $'' "vpn status"        "show VPN, killswitch & auto-resume state"
 
     _cheat_section "Touchscreen"
     _cheat_row '' "sudo touch-toggle" "toggle finger touch (stylus stays on)"

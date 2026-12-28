@@ -17,22 +17,22 @@ let
       on)     new=1 ;;
       off)    new=0 ;;
       status)
-        if [[ "$cur" == 1 ]]; then echo "ON : clavier actif même plié"
-        else echo "OFF : comportement normal"; fi
+        if [[ "$cur" == 1 ]]; then echo "Keyboard stays on when folded"
+        else echo "Keyboard turns off when folded (normal)"; fi
         exit 0 ;;
       *)      new=$((1 - cur)) ;;
     esac
 
     if [[ $EUID -ne 0 ]]; then
-      echo "Erreur : lance cette commande avec sudo."; exit 1
+      echo "Error: run this command with sudo."; exit 1
     fi
 
     if [[ "$new" == 1 ]]; then
       ${fwTool} --tablet-mode laptop >/dev/null || exit 1
-      echo "ON : clavier actif même plié"
+      echo "Keyboard stays on when folded"
     else
       ${fwTool} --tablet-mode auto >/dev/null || exit 1
-      echo "OFF : mode tablette normal rétabli"
+      echo "Keyboard turns off when folded (normal)"
     fi
     echo "$new" > "$STATE"
   '';
@@ -40,7 +40,7 @@ in
 {
   environment.systemPackages = [ tabletKbd pkgs.framework-tool ];
 
-  # Bascule sans mot de passe (alias / raccourci clavier COSMIC).
+  # Bascule sans mot de passe (alias / Super+Shift+K).
   security.sudo.extraRules = [
     {
       groups = [ "wheel" ];

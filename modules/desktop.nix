@@ -1,41 +1,111 @@
-# Environnement graphique et audio : COSMIC + PipeWire.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
+
+# Login screen, apps and services around the niri session (niri.nix).
+# The COSMIC desktop is gone, its apps stay.
 
 {
-  # Bureau COSMIC uniquement.
-  services.desktopManager.cosmic.enable = true;
-  services.displayManager.cosmic-greeter.enable = true;
-
-  # Ordonnanceur System76 pour COSMIC.
-  services.system76-scheduler.enable = true;
-
-  # Gestionnaire de mots de passe / clés.
-  programs.seahorse.enable = true;
-
-  # Portails XDG pour COSMIC.
-  xdg.portal = {
+  # Login screen; its wallpaper and colours follow Noctalia ([shell.greeter_sync]).
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    xdgOpenUsePortal = false;
-
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-cosmic
-    ];
-
-    config.common = {
-      default = "cosmic";
+    passwordlessSyncUsers = [ "kisa" ];
+    cursorTheme = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+    };
+    settings = {
+      session.default = "Niri";
+      user.default = "kisa";
+      cursor.size = 24;
+      keyboard = {
+        layout = "us";
+        variant = "alt-intl";
+      };
+      # Same scale as rice/niri/config.kdl.
+      output.scales = "eDP-1:1.25";
     };
   };
 
-  # Variables de session COSMIC / Wayland.
+  environment.systemPackages = with pkgs; [
+    cosmic-edit
+    cosmic-files
+    cosmic-monitor
+    cosmic-player
+    cosmic-reader
+    cosmic-store
+    cosmic-term
+    cosmic-viewer
+    cosmic-icons
+    cosmic-wallpapers # default wallpaper in rice/noctalia/config.toml
+
+    loupe # image viewer
+    # Video player: uosc interface, thumbnails on the seek bar, media keys.
+    (mpv.override {
+      scripts = with mpvScripts; [
+        uosc
+        thumbfast
+        mpris
+      ];
+    })
+
+    adw-gtk3 # GTK theme set by COSMIC
+    adwaita-icon-theme
+    hicolor-icon-theme
+    pop-icon-theme
+    alsa-utils
+    glib
+    networkmanagerapplet # nm-connection-editor
+    playerctl
+    pulseaudio # pactl
+    xdg-user-dirs
+
+    pciutils # lspci, used by Sodium to identify the graphics card
+  ];
+
+  environment.pathsToLink = [
+    "/share/backgrounds"
+    "/share/cosmic"
+    "/share/icons"
+  ];
+
+  # What the COSMIC module used to turn on.
+  security.polkit.enable = true;
+  hardware.bluetooth.enable = true;
+  services = {
+    accounts-daemon.enable = true;
+    acpid.enable = true;
+    avahi.enable = true;
+    geoclue2.enable = true;
+    gnome.gnome-keyring.enable = true;
+    gvfs.enable = true;
+    libinput.enable = true;
+    # Power modes in the bar and the control center.
+    power-profiles-daemon.enable = true;
+    switcherooControl.enable = true;
+    system76-scheduler.enable = true;
+    upower.enable = true;
+  };
+  xdg.sounds.enable = true;
+  qt = {
+    enable = true;
+    platformTheme = "qt5ct";
+  };
+
+  programs.seahorse.enable = true;
+  programs.dconf.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    xdgOpenUsePortal = false;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = "*";
+  };
+
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
-    COSMIC_DATA_CONTROL_ENABLED = "1";
   };
 
-  # Clavier.
-  # COSMIC étant Wayland, cette configuration reste utile
-  # pour les paramètres clavier du système.
+  # Console keyboard; the session's is in rice/niri/config.kdl.
   services.xserver.xkb = {
     layout = "us";
     variant = "alt-intl";
@@ -44,7 +114,10 @@
 
   # Nerd Font.
   fonts.packages = with pkgs; [
+    fira
     nerd-fonts.jetbrains-mono
+    noto-fonts
+    open-sans
   ];
 
   # Binaires précompilés (JDK téléchargé par les launchers Minecraft, etc.).
@@ -88,7 +161,4 @@
     options = "--delete-older-than 14d";
   };
   nix.settings.auto-optimise-store = true;
-
-  # lspci, utilisé par Sodium pour identifier la carte graphique.
-  environment.systemPackages = [ pkgs.pciutils ];
 }

@@ -72,7 +72,6 @@
     # Logiciel d'édition de texte
     # onlyoffice-desktopeditors
     sushi
-    cosmic-viewer
     cosmic-ext-calculator
 
     kdePackages.kdeconnect-kde
@@ -82,7 +81,16 @@
     php
     gnome-disk-utility
 
-    signal-desktop
+    # Electron picks the keyring from the desktop's name and does not know niri:
+    # without this flag Signal cannot decrypt its (intact) database.
+    (symlinkJoin {
+      name = "signal-desktop-keyring";
+      paths = [ signal-desktop ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram "$out/bin/signal-desktop" --add-flags --password-store=gnome-libsecret
+      '';
+    })
 
     claude-code
     claude-code-router

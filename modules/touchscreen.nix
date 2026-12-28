@@ -12,7 +12,7 @@ let
         new=$((1 - current))
         # 1 = tactile ignoré, 0 = tactile actif
         echo "$new" > "$dev/inhibited"
-        echo "touchscreen inhibited=$new"
+        if [[ "$new" == 1 ]]; then echo "Finger touch off, the stylus still works"; else echo "Finger touch on"; fi
       fi
     done
   '';

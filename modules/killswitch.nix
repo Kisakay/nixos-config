@@ -9,8 +9,8 @@
 # Portail captif (Wi-Fi public) : la commande `vpn` met VPN + killswitch en pause.
 #   vpn pause          pause de 15 min, puis reprise automatique
 #   vpn pause 1h       durée au choix (un nombre seul = minutes ; 0 = sans limite)
-#   vpn reprise        tout réactiver tout de suite
-#   vpn statut         état actuel
+#   vpn resume         tout réactiver tout de suite
+#   vpn status         état actuel
 # Un redémarrage réactive toujours tout.
 {
   lib,
@@ -81,10 +81,10 @@ let
     text = ''
       usage() {
         cat <<'EOF'
-      usage : vpn pause [durée]   met le VPN et le killswitch en pause (défaut : 15 min)
-                                  ex. 30, 30min, 1h ; 0 = jusqu'à « vpn reprise »
-              vpn reprise         réactive le killswitch puis le VPN
-              vpn statut          affiche l'état
+      usage: vpn pause [time]   pause the VPN and the kill switch (default: 15 min)
+                                e.g. 30, 30min, 1h; 0 = until "vpn resume"
+             vpn resume         turn the kill switch, then the VPN, back on
+             vpn status         show the state
       EOF
       }
 
@@ -116,7 +116,7 @@ let
         # Le minuteur est posé avant d'ouvrir quoi que ce soit : s'il échoue, rien ne s'ouvre.
         if [ "$duree" != 0 ]; then
           if ! systemd-analyze timespan "$duree" >/dev/null 2>&1; then
-            echo "durée invalide : $duree" >&2
+            echo "invalid duration: $duree" >&2
             exit 1
           fi
           systemd-run --quiet --unit="$timer" --on-active="$duree" \
@@ -127,9 +127,9 @@ let
         if killswitch_actif; then nft delete table inet killswitch; fi
 
         if [ "$duree" = 0 ]; then
-          echo "VPN + killswitch en pause, sans limite : « vpn reprise » pour réactiver."
+          echo "VPN + killswitch paused with no limit: 'vpn resume' turns them back on."
         else
-          echo "VPN + killswitch en pause pour $duree (reprise automatique)."
+          echo "VPN + killswitch paused for $duree (resumes automatically)."
         fi
       }
 
@@ -138,18 +138,18 @@ let
         # Le killswitch d'abord : aucun instant où le trafic sort en clair une fois le VPN relancé.
         systemctl reload-or-restart killswitch
         systemctl start wg-quick-wg-vps2
-        echo "VPN + killswitch réactivés."
+        echo "VPN + killswitch back on."
       }
 
       statut() {
-        if killswitch_actif; then echo "killswitch : actif"; else echo "killswitch : EN PAUSE"; fi
+        if killswitch_actif; then echo "killswitch: on"; else echo "killswitch: PAUSED"; fi
         if systemctl is-active --quiet wg-quick-wg-vps2; then
-          echo "VPN wg-vps2 : actif"
+          echo "VPN wg-vps2: up"
         else
-          echo "VPN wg-vps2 : ARRÊTÉ"
+          echo "VPN wg-vps2: DOWN"
         fi
         if systemctl is-active --quiet "$timer.timer"; then
-          echo "reprise automatique :"
+          echo "automatic resume:"
           systemctl list-timers --no-pager "$timer.timer" | sed -n 2p
         fi
       }

@@ -1,0 +1,27 @@
+id = "kisakay/tasks"
+name = "Google Tasks"
+version = "1.0.0"
+plugin_api = 43
+author = "kisakay"
+license = "MIT"
+dependencies = ["google-tasks"]
+tags = ["bar", "panel", "service", "productivity"]
+icon = "checklist"
+description = "Google Tasks next to the clock; dated tasks also show in the calendar."
+
+[[widget]]
+id = "bar"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 400
+height = 520
+placement = "attached"
+open_near_click = true
+keyboard_focus = "exclusive"
+
+[[service]]
+id = "sync"
+entry = "service.luau"

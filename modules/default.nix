@@ -8,6 +8,7 @@
     ./hardware.nix
     ./locale.nix
     ./network.nix
+    ./niri.nix
     ./nix.nix
     ./packages.nix
     ./programs.nix
