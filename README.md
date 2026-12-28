@@ -26,6 +26,7 @@ Arborescence :
     ├── packages.nix             # Paquets système
     ├── programs.nix             # Firefox, shell
     ├── ssh.nix                  # SSH (serveur + client)
+    ├── tablet.nix               # Mode tablette : clavier à l'écran, rotation, gestes
     ├── users.nix                # Utilisateurs
     └── vpn.nix                  # VPN WireGuard
 ```

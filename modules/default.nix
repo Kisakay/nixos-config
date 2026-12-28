@@ -29,6 +29,7 @@
     ./acheron.nix
     ./obs-studio.nix
     ./touchscreen.nix
+    ./tablet.nix
     ./tablet-keyboard.nix
     ./wordcraft.nix
     ./sharepoint.nix

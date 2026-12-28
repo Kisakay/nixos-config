@@ -59,7 +59,7 @@ path = "/run/current-system/sw/share/backgrounds/cosmic/phytoplankton_bloom_nasa
 # ── Top bar ────────────────────────────────────────────────────────
 
 [bar]
-order = ["main", "dock"]
+order = ["main", "tablet", "dock"]
 
 [bar.main]
 position = "top"
@@ -74,7 +74,7 @@ border_width = 1.0
 widget_spacing = 12
 start = ["launcher", "workspaces", "active_window"]
 center = ["clock", "tasks", "weather"]
-end = ["media", "ai", "cpu", "ram", "recorder", "screenshot", "shortcuts", "tray", "volume", "brightness", "bluetooth", "network", "battery", "notifications", "control-center"]
+end = ["media", "ai", "cpu", "ram", "recorder", "screenshot", "shortcuts", "tab_mode", "tray", "volume", "brightness", "bluetooth", "network", "battery", "notifications", "control-center"]
 
 [widget.media]
 hide_when_no_media = true
@@ -140,6 +140,82 @@ device = "output"
 # Icon only.
 [widget.network]
 show_label = false
+
+# ── Tablet mode: big buttons on the right ──────────────────────────────
+# Shown when the screen is folded (modules/tablet.nix).
+
+[bar.tablet]
+enabled = false
+position = "right"
+thickness = 68
+margin_ends = 10
+margin_edge = 6
+radius = 14
+scale = 2.2
+background_opacity = 0.55
+compositor_blur = true
+border = "outline_variant"
+border_width = 1.0
+widget_spacing = 26
+start = ["tab_apps", "tab_overview", "tab_dock"]
+center = ["tab_close"]
+end = ["tab_rotation", "tab_keyboard"]
+
+[bar.tablet.monitor.main]
+match = "eDP-1"
+enabled = true
+
+[widget.tab_apps]
+type = "custom_button"
+glyph = "search"
+tooltip = "Launch an app"
+[widget.tab_apps.actions]
+left = "panel-toggle launcher"
+
+[widget.tab_overview]
+type = "custom_button"
+glyph = "layout-grid"
+tooltip = "Overview"
+[widget.tab_overview.actions]
+left = "exec niri msg action toggle-overview"
+
+[widget.tab_dock]
+type = "custom_button"
+glyph = "layout-bottombar-expand"
+tooltip = "Dock"
+[widget.tab_dock.actions]
+left = "bar-toggle dock"
+
+[widget.tab_close]
+type = "custom_button"
+glyph = "x"
+tooltip = "Close window"
+[widget.tab_close.actions]
+left = "exec niri msg action close-window"
+
+[widget.tab_keyboard]
+type = "custom_button"
+glyph = "keyboard-show"
+tooltip = "Keyboard"
+[widget.tab_keyboard.actions]
+left = "exec tablet-mode keyboard"
+
+[widget.tab_rotation]
+type = "custom_button"
+glyph = "rotate"
+tooltip = "Lock the rotation"
+[widget.tab_rotation.actions]
+left = "exec tablet-mode rotation"
+
+[widget.tab_mode]
+type = "custom_button"
+glyph = "device-tablet"
+tooltip = "Tablet mode on/off"
+[widget.tab_mode.actions]
+left = "exec tablet-mode toggle"
+
+[hooks]
+started = "tablet-mode sync"
 
 # ── Dock: JetBrains Mono (Nerd Font) icons ─────────────────────────────
 # Click: focuses the window if the app is open, otherwise launches it.

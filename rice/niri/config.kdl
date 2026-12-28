@@ -275,6 +275,9 @@ binds {
     Mod+Shift+Equal hotkey-overlay-title="Taller" { set-window-height "+10%"; }
 
     // ## Tablet mode
+    // Finger: swipe from the bottom = overview, top = control center, sides = next
+    // window; three fingers up/down = workspaces (modules/tablet.nix).
+    Mod+Shift+O hotkey-overlay-title="Tablet mode on/off (automatic when folded)" { spawn "tablet-mode" "toggle"; }
     Mod+Shift+T hotkey-overlay-title="Finger touch on/off (stylus stays on)" { spawn-sh "notify-send Touchscreen \"$(sudo -n touch-toggle 2>&1)\""; }
     Mod+Shift+K hotkey-overlay-title="Keep the keyboard on when folded (before folding)" { spawn-sh "notify-send Keyboard \"$(sudo -n tablet-kbd 2>&1)\""; }
 
@@ -300,6 +303,11 @@ binds {
     Mod+Escape allow-inhibiting=false hotkey-overlay-title="Take shortcuts back from an app (remote desktop, VM)" { toggle-keyboard-shortcuts-inhibit; }
     // Emergency exit, asks for confirmation.
     Ctrl+Alt+Delete hotkey-overlay-title="Quit niri (rescue)" { quit; }
+}
+
+switch-events {
+    tablet-mode-on { spawn "tablet-mode" "on"; }
+    tablet-mode-off { spawn "tablet-mode" "off"; }
 }
 
 debug {

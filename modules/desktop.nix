@@ -47,6 +47,9 @@
       ];
     })
 
+    snapshot # camera
+    gnome-sound-recorder
+
     adw-gtk3 # GTK theme set by COSMIC
     adwaita-icon-theme
     hicolor-icon-theme
