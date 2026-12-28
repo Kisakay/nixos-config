@@ -4,6 +4,10 @@ Runs for the whole session (niri-session.service): restores once after login,
 then records the open windows. Restored: apps, screen, workspace, column order,
 stacked windows, width, floating position, folder of each terminal. What is
 inside a window (tabs, files, chats) is up to each app.
+
+Screens can be slow to wake up, or drop out for a moment: windows are placed once
+the screens are there and stable, a late screen gets its windows when it shows
+up, and nothing is recorded while a screen is missing.
 """
 
 import hashlib
@@ -21,6 +25,11 @@ from pathlib import Path
 POLL = 5  # seconds between two looks at the windows
 RESTORE_TIMEOUT = 60  # slow apps (Discord, Steam) get this long to show up
 AUTOSTART_DELAY = 3  # let session-autostart.nix start its apps first
+QUIET = 3  # no new window for this long: put the columns in order
+SCREEN_STABLE = 2  # a screen counts once it has stayed there this long
+SCREEN_TIMEOUT = 20  # login does not wait longer than this for a screen
+SCREEN_LATE = 300  # a screen this late still gets its windows
+SCREEN_GONE = 600  # past this, a missing screen is considered unplugged
 
 # Every window is its own process: launched once per window. Any other app is
 # launched once and reopens its own windows.
@@ -29,10 +38,7 @@ TERMINALS = {"com.system76.CosmicTerm"}
 
 # Started at login by session-autostart.nix (maybe hidden in the tray) and happy
 # to run twice: the hidden copy is stopped before opening the window.
-AUTOSTARTED = {
-    "veemeeter": "autostart-veemeeter.service",
-    "cleanroom": "autostart-cleanroom.service",
-}
+AUTOSTARTED = {"cleanroom": "autostart-cleanroom.service"}
 
 # Useless without the file they were showing, or not worth reopening.
 SKIP = re.compile(
@@ -82,7 +88,38 @@ def get_workspaces():
 
 
 def get_outputs():
-    return request("Outputs")["Outputs"]
+    """Screens in use, by connector name."""
+    outputs = request("Outputs")["Outputs"]
+    return {name: o for name, o in outputs.items() if o.get("logical")}
+
+
+def screen_id(output):
+    # The connector name can change from one boot to the next, this does not.
+    return " ".join(str(output.get(k) or "") for k in ("make", "model", "serial"))
+
+
+def find_output(entry, outputs):
+    """Connector of the screen a window was on, None if it is not there."""
+    same = [n for n, o in outputs.items() if screen_id(o) == entry.get("screen")]
+    if len(same) == 1:
+        return same[0]
+    return entry["output"] if entry["output"] in outputs else None
+
+
+def wait_for_screens(entries):
+    """Waits for the screens of these windows, then for all to be stable."""
+    start = changed = time.monotonic()
+    before = None
+    while time.monotonic() - start < SCREEN_TIMEOUT:
+        outputs = get_outputs()
+        now = {name: o["logical"] for name, o in outputs.items()}
+        if now != before:
+            before, changed = now, time.monotonic()
+        ready = all(find_output(e, outputs) for e in entries)
+        if ready and time.monotonic() - changed >= SCREEN_STABLE:
+            return
+        time.sleep(min(0.25, SCREEN_STABLE))
+    log("a screen is still missing, going on without it")
 
 
 # ── Saving ──────────────────────────────────────────────────────────────
@@ -115,15 +152,18 @@ def snapshot():
         if not app or SKIP.match(app) or not workspace or not workspace["output"]:
             continue
         layout = window["layout"]
-        logical = (outputs.get(workspace["output"]) or {}).get("logical") or {}
+        output = outputs.get(workspace["output"])
+        if not output:
+            continue
         entry = {
             "app": app,
             "title": title_hash(window),
             "output": workspace["output"],
+            "screen": screen_id(output),
             "workspace": workspace["idx"],
             "position": layout["pos_in_scrolling_layout"],
             "size": layout["window_size"],
-            "edges": layout["window_size"][0] >= logical.get("width", 1 << 30),
+            "edges": layout["window_size"][0] >= output["logical"]["width"],
             "floating": window["is_floating"],
             "floating_at": layout["tile_pos_in_workspace_view"],
             "focused": window["is_focused"],
@@ -145,16 +185,36 @@ def write(saved):
     temporary.replace(STATE)
 
 
-def watch():
+def watch(late):
     # Two identical looks in a row before writing: when the session closes, the
     # apps vanish one by one and must not be recorded as closed.
-    previous = written = None
+    previous = written = missing_since = None
+    late_until = time.monotonic() + SCREEN_LATE
+    screens = {entry["screen"] for entry in late.values() if "screen" in entry}
     while True:
         time.sleep(POLL)
         try:
+            outputs = get_outputs()
+            if late and any(find_output(e, outputs) for e in late.values()):
+                late = place_late(late)
+                previous = None
+                continue
+            if time.monotonic() > late_until:
+                late = {}
+
+            # Without one of its screens, niri moves the windows to the others:
+            # keep the last good session until the screen is back.
+            now = {screen_id(o) for o in outputs.values()}
+            if screens - now:
+                missing_since = missing_since or time.monotonic()
+                if time.monotonic() - missing_since < SCREEN_GONE:
+                    previous = None
+                    continue
+            missing_since, screens = None, now
             current = snapshot()
         except (OSError, RuntimeError, ValueError) as error:
             log(f"niri does not answer: {error}")
+            previous = None
             continue
         if current == previous and current != written:
             write(current)
@@ -259,8 +319,9 @@ def place(placed):
     windows = {w["id"]: w for w in get_windows()}
     groups = {}
     for number, entry in placed.items():
-        if number in windows and entry["output"] in connected:
-            groups.setdefault((entry["output"], entry["workspace"]), []).append(number)
+        output = find_output(entry, connected)
+        if number in windows and output:
+            groups.setdefault((output, entry["workspace"]), []).append(number)
     rank = {}
     for output, workspace in sorted(groups):
         rank[output] = rank.get(output, 0) + 1
@@ -320,16 +381,37 @@ def arrange(placed):
             action("FocusWindow", id=number)
 
 
+def present(placed):
+    """The windows still open whose screen is there."""
+    outputs = get_outputs()
+    alive = {w["id"] for w in get_windows()}
+    return {n: e for n, e in placed.items() if n in alive and find_output(e, outputs)}
+
+
+def place_late(late):
+    """Moves the windows of a screen that has just shown up."""
+    log("a missing screen is back, placing its windows")
+    wait_for_screens([])
+    here = present(late)
+    place(here)
+    alive = {w["id"]: w for w in get_windows()}
+    for number, entry in here.items():
+        shape(alive[number], entry)
+    arrange(here)
+    return {n: e for n, e in late.items() if n in alive and n not in here}
+
+
 def restore():
+    """Returns the windows whose screen is not there yet."""
     try:
         saved = json.loads(STATE.read_text())
     except FileNotFoundError:
-        return
+        return {}
     except ValueError as error:
         log(f"unreadable session, ignored: {error}")
-        return
+        return {}
     if not saved:
-        return
+        return {}
 
     # Keeps the last session at hand if this one goes wrong.
     STATE.with_name("previous.json").write_text(json.dumps(saved, indent=1))
@@ -337,12 +419,15 @@ def restore():
 
     known = {w["id"] for w in get_windows() if w["app_id"] not in {e["app"] for e in saved}}
     time.sleep(AUTOSTART_DELAY)
+    wait_for_screens(saved)
     waiting = launch(saved)
-    placed = {}
+    placed, screens = {}, set(get_outputs())
+    changed = None  # time of the last change not put in order yet
     deadline = time.monotonic() + RESTORE_TIMEOUT
     while waiting and time.monotonic() < deadline:
         time.sleep(0.4)
-        fresh = False
+        now = set(get_outputs())
+        fresh, screens = now != screens, now
         for window in get_windows():
             if window["id"] in known or not window["app_id"]:
                 continue
@@ -355,11 +440,24 @@ def restore():
                 fresh = True
         if fresh:
             place(placed)
+            changed = time.monotonic()
+        elif changed and time.monotonic() - changed > QUIET:
+            place(placed)
+            arrange(present(placed))
+            changed = None
+    wait_for_screens(placed.values())
+    here = present(placed)
+    if changed or set(get_outputs()) != screens:
+        place(here)
+        arrange(here)
     alive = {w["id"] for w in get_windows()}
     placed = {n: e for n, e in placed.items() if n in alive}
-    place(placed)
-    arrange(placed)
-    log(f"restored {len(placed)} windows, {len(waiting)} missing")
+    late = {n: e for n, e in placed.items() if n not in here}
+    log(
+        f"restored {len(here)} windows, {len(late)} waiting for their screen, "
+        f"{len(waiting)} missing"
+    )
+    return late
 
 
 def main():
@@ -367,13 +465,14 @@ def main():
     # Once per niri session: restarting the service must not reopen anything.
     marker = Path(os.environ["XDG_RUNTIME_DIR"], "niri-session.restored")
     session = os.environ["NIRI_SOCKET"]
+    late = {}
     if not marker.exists() or marker.read_text() != session:
         marker.write_text(session)
         try:
-            restore()
+            late = restore()
         except Exception as error:  # still record the session afterwards
             log(f"restore stopped: {error!r}")
-    watch()
+    watch(late)
 
 
 if __name__ == "__main__":
