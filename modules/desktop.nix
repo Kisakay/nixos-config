@@ -22,7 +22,19 @@
       };
       # Same scale as rice/niri/config.kdl.
       output.scales = "eDP-1:1.25";
+      # Screen off after two minutes: by default it stays on until the battery dies.
+      idle.timeout = 120;
     };
+  };
+
+  # Lid closed: suspend, also on the charger; keep going with an external screen.
+  # Noctalia locks before suspending. After a wake-up logind ignores the lid for
+  # HoldoffTimeoutSec: 30 s by default, too long when it is closed again quickly.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend";
+    HandleLidSwitchExternalPower = "suspend";
+    HandleLidSwitchDocked = "ignore";
+    HoldoffTimeoutSec = "10s";
   };
 
   environment.systemPackages = with pkgs; [
