@@ -74,7 +74,7 @@ border_width = 1.0
 widget_spacing = 12
 start = ["tray", "launcher", "workspaces"]
 center = ["clock"]
-end = ["media", "ai", "tasks", "system", "recorder", "screenshot", "shortcuts", "tab_mode", "bluetooth", "network", "battery", "notifications", "control-center", "weather"]
+end = ["media", "ai", "tasks", "system", "recorder", "screenshot", "carousel", "shortcuts", "tab_mode", "bluetooth", "network", "battery", "notifications", "control-center", "weather"]
 
 [widget.media]
 hide_when_no_media = true
@@ -117,6 +117,14 @@ left = "panel-toggle kisakay/system:panel"
 
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
+
+[widget.carousel]
+type = "custom_button"
+glyph = "slideshow"
+tooltip = "Wallpaper carousel (Super+Ctrl+W)"
+
+[widget.carousel.actions]
+left = "panel-toggle kisakay/carousel:panel"
 
 [widget.shortcuts]
 type = "custom_button"
@@ -471,7 +479,7 @@ type = "session"
 # updated in the background.
 
 [plugins]
-enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts", "kisakay/tasks", "kisakay/system"]
+enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts", "kisakay/tasks", "kisakay/system", "kisakay/carousel"]
 auto_update = "none"
 
 [[plugins.source]]

@@ -198,6 +198,7 @@ binds {
     Mod+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
     Mod+Shift+E hotkey-overlay-title="Shut down, restart, log out" { spawn "noctalia" "msg" "panel-toggle" "session"; }
     Mod+Shift+W hotkey-overlay-title="Change wallpaper" { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
+    Mod+Ctrl+W hotkey-overlay-title="Wallpaper carousel" { spawn "noctalia" "msg" "panel-toggle" "kisakay/carousel:panel"; }
 
     // ## Capture
     // Saved to ~/Pictures/Screenshots and copied to the clipboard.

@@ -1,0 +1,23 @@
+id = "kisakay/carousel"
+name = "Wallpaper carousel"
+version = "1.0.0"
+plugin_api = 43
+author = "kisakay"
+license = "MIT"
+dependencies = []
+tags = ["panel", "service", "utility"]
+icon = "slideshow"
+description = "Changes the wallpaper every X minutes, hours or days."
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 440
+height = 450
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+
+[[service]]
+id = "timer"
+entry = "service.luau"
