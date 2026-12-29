@@ -41,11 +41,9 @@
     cosmic-edit
     cosmic-files
     cosmic-monitor
-    cosmic-player
     cosmic-reader
     cosmic-store
     cosmic-term
-    cosmic-viewer
     cosmic-icons
     cosmic-wallpapers # default wallpaper in rice/noctalia/config.toml
 

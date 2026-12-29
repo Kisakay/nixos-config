@@ -42,7 +42,7 @@ AUTOSTARTED = {"cleanroom": "autostart-cleanroom.service"}
 
 # Useless without the file they were showing, or not worth reopening.
 SKIP = re.compile(
-    r"^(mpv|vlc|org\.gnome\.Loupe|com\.system76\.Cosmic(Player|Viewer|Reader)"
+    r"^(mpv|vlc|org\.gnome\.Loupe|com\.system76\.CosmicReader"
     r"|dev\.noctalia\..*|steam_app_.*|gamescope|Tor Browser|gsr-ui"
     r"|xdg-desktop-portal.*|gcr-prompter|org\.gnome\.seahorse.*)$",
     re.IGNORECASE,
