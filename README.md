@@ -11,6 +11,7 @@ Arborescence :
 │       ├── default.nix          # Point d'entrée de la machine « framework-laptop-12 »
 │       └── hardware-configuration.nix  # Généré par nixos-generate-config
 ├── rice/                        # Réglages du bureau, rechargés à la sauvegarde, sans rebuild
+│   ├── cosmic/                  # Réglages et thème des applis COSMIC
 │   ├── niri/                    # Écran, clavier, tactile, raccourcis (Super+F1)
 │   └── noctalia/                # Barre, dock, lanceur, verrouillage, plugins
 └── modules/

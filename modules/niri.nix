@@ -125,10 +125,21 @@ in
   systemd.user.tmpfiles.users.${user}.rules = [
     "d %h/.config/niri 0755 - - -"
     "d %h/.config/noctalia 0755 - - -"
+    "d %h/.config/cosmic 0755 - - -"
     "d %h/.local/share/google-tasks 0700 - - -"
     "d %h/Pictures/Screenshots 0755 - - -"
     "L %h/.config/niri/config.kdl - - - - ${rice}/niri/config.kdl"
     "L %h/.config/niri-mimeapps.list - - - - ${rice}/niri/mimeapps.list"
     "L %h/.config/noctalia/config.toml - - - - ${rice}/noctalia/config.toml"
+  ]
+  # COSMIC apps: settings and theme. The apps write in there: changes made in
+  # their windows show up in git.
+  ++ map (name: "L %h/.config/cosmic/com.system76.${name} - - - - ${rice}/cosmic/com.system76.${name}") [
+    "CosmicEdit"
+    "CosmicFiles"
+    "CosmicTheme.Dark"
+    "CosmicTheme.Light"
+    "CosmicTheme.Mode"
+    "CosmicTk"
   ];
 }

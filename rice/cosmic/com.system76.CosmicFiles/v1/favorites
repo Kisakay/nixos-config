@@ -1,0 +1,13 @@
+[
+    Home,
+    Documents,
+    Downloads,
+    Music,
+    Pictures,
+    Videos,
+    Named(
+        path: "/share/",
+        name: "SHAREPOINT DE FOU",
+    ),
+    Path("/home/kisa/Documents/GiteaGarage/Etude/BTS SIO"),
+]
