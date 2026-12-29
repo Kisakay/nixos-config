@@ -6,6 +6,8 @@
     # Utilitaires système
     vim
     wget
+    curl
+    jq
     unzip
     zip
     killall
