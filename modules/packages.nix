@@ -44,7 +44,7 @@
     wine
 
     # BTS SIO
-    libreoffice-qt-stable
+    libreoffice
     vscodium
     hunspellDicts.fr-moderne # Dictionnaire français moderne
     gimp
