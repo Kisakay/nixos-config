@@ -72,9 +72,9 @@ compositor_blur = true
 border = "outline_variant"
 border_width = 1.0
 widget_spacing = 12
-start = ["launcher", "workspaces", "active_window"]
-center = ["clock", "tasks", "weather"]
-end = ["media", "ai", "cpu", "ram", "recorder", "screenshot", "shortcuts", "tab_mode", "tray", "volume", "brightness", "bluetooth", "network", "battery", "notifications", "control-center"]
+start = ["tray", "launcher", "workspaces"]
+center = ["clock"]
+end = ["media", "ai", "tasks", "system", "recorder", "screenshot", "shortcuts", "tab_mode", "bluetooth", "network", "battery", "notifications", "control-center", "weather"]
 
 [widget.media]
 hide_when_no_media = true
@@ -94,6 +94,9 @@ max_length = 160
 [widget.clock]
 format = "{:%a %d %b  %H:%M}"
 
+[widget.weather]
+show_condition = false # icon and temperature only
+
 # Google Tasks (Super+O).
 [widget.tasks]
 type = "kisakay/tasks:bar"
@@ -104,19 +107,13 @@ type = "jrohland/claudecode:pill"
 pill_metric = "both"
 pill_style = "glyph_text"
 
-[widget.cpu]
-type = "sysmon"
+# Click: CPU and RAM panel.
+[widget.system]
+type = "custom_button"
 show_glyph = false
-custom_label = "CPU"
-stat = "cpu_usage"
-visualization = "none"
-
-[widget.ram]
-type = "sysmon"
-show_glyph = false
-custom_label = "RAM"
-stat = "ram_pct"
-visualization = "none"
+label = "System"
+[widget.system.actions]
+left = "panel-toggle kisakay/system:panel"
 
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
@@ -132,6 +129,7 @@ left = "panel-toggle kisakay/shortcuts:cheatsheet"
 [widget.tray]
 drawer = false
 hide_passive = false
+hidden = ["nm-applet"] # the network widget already does this
 
 # Click: outputs and per-app volumes. Wheel: volume.
 [widget.volume]
@@ -473,7 +471,7 @@ type = "session"
 # updated in the background.
 
 [plugins]
-enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts", "kisakay/tasks"]
+enabled = ["jrohland/claudecode", "noctalia/screen_recorder", "kisakay/shortcuts", "kisakay/tasks", "kisakay/system"]
 auto_update = "none"
 
 [[plugins.source]]

@@ -1,0 +1,18 @@
+id = "kisakay/system"
+name = "System"
+version = "1.0.0"
+plugin_api = 43
+author = "kisakay"
+license = "MIT"
+dependencies = []
+tags = ["bar", "panel", "utility"]
+icon = "cpu"
+description = "CPU and RAM usage, opened from the System button in the bar."
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 260
+height = 130
+placement = "attached"
+open_near_click = true
