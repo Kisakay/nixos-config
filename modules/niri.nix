@@ -71,6 +71,23 @@ let
       "refresh_token=\$(jq -r '.claudeAiOauth.refreshToken // \"\"' \"\$creds_file\" 2>/dev/null || echo \"\")" \
       'refresh_token=""'
   '';
+
+  # Wallpaper carousel in the app launcher.
+  carouselApp = pkgs.makeDesktopItem {
+    name = "wallpaper-carousel";
+    desktopName = "Wallpaper carousel";
+    comment = "Change the wallpaper every X minutes, hours or days";
+    exec = "noctalia msg panel-open kisakay/carousel:panel";
+    icon = "preferences-desktop-wallpaper";
+    categories = [ "Settings" ];
+    keywords = [
+      "wallpaper"
+      "background"
+      "slideshow"
+      "fond"
+      "ecran"
+    ];
+  };
 in
 {
   programs.niri = {
@@ -105,6 +122,7 @@ in
   environment.pathsToLink = [ "/share/noctalia-plugins" ];
 
   environment.systemPackages = [
+    carouselApp
     focusOrLaunch
     googleTasks
     pkgs.gnome-online-accounts-gtk # connects the Google account
