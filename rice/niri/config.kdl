@@ -26,7 +26,6 @@ input {
 
     touchpad {
         tap
-        dwt
         drag true
     }
 
