@@ -194,7 +194,8 @@ binds {
     Mod+I hotkey-overlay-title="AI usage" { spawn "noctalia" "msg" "panel-toggle" "jrohland/claudecode:popout"; }
     Mod+O hotkey-overlay-title="To-do list (Google Tasks)" { spawn "noctalia" "msg" "panel-toggle" "kisakay/tasks:panel"; }
     Mod+V hotkey-overlay-title="Clipboard history" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
-    Mod+Period hotkey-overlay-title="Emoji" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/emo "; }
+    Mod+Semicolon hotkey-overlay-title="Emoji" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/emo "; }
+    Mod+Period hotkey-overlay-title=null { spawn "noctalia" "msg" "panel-toggle" "launcher" "/emo "; }
     Mod+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
     Mod+Shift+E hotkey-overlay-title="Shut down, restart, log out" { spawn "noctalia" "msg" "panel-toggle" "session"; }
     Mod+Shift+W hotkey-overlay-title="Change wallpaper" { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
